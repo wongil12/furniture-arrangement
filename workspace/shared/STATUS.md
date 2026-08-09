@@ -2,9 +2,9 @@
 
 ## Current phase
 
-- 상태: TASK-012 TF-04 `done`(Blocker 0 / Major 0; live PG18.4 `NOT RUN` fail-closed); TASK-013 TF-09-C `done`; TASK-015 `done`
-- 현재 소유자: Backend Developer — TASK-011 dependency-consuming/quota 연결 completion
-- 다음 handoff: TASK-013 approved checkpoint를 TASK-011에 반환; TASK-014는 TASK-011 승인 전 차단
+- 상태: TASK-011 TF-03 `done`(Blocker 0 / Major 0; `TF03-MAJ-01` resolved); TASK-012 TF-04 `done`(live PG18.4 `NOT RUN` fail-closed); TASK-013 TF-09-C `done`; TASK-015 `done`
+- 현재 소유자: Frontend Developer — TASK-014 TF-06 prerequisite handoff may begin
+- 다음 handoff: Reviewer TASK-011 approved handoff → Frontend Developer / TASK-014
 - 세션 재개 지점: `workspace/shared/SESSION_CONTEXT.md`
 
 ## Role status
@@ -13,9 +13,9 @@
 |---|---|---|---|
 | Planner | Ready | TASK-010 catalog/DEC-014 승인 완료; 후속 의미 변경 시 조정 | Backend Developer, Reviewer |
 | Designer | Agent review | TASK-002 UX·접근성 문서와 Figma `00`~`11` 프레임 작성·스크린샷·구조 QA 완료 | Reviewer, Frontend Developer |
-| Frontend Developer | Waiting for prerequisites | TASK-014 TF-06은 TASK-011 승인 handoff 대기 | Backend Developer, Reviewer |
-| Backend Developer | In progress | TASK-011 quota consumer 연결 및 dependency-consuming 검증 | Reviewer |
-| Reviewer | Ready | TASK-012/013 승인 완료; TASK-011 후속 검토 대기 | Backend Developer |
+| Frontend Developer | Ready | TASK-014 TF-06은 TF-03/04/09-C approved handoff를 소비할 수 있음 | Frontend Developer |
+| Backend Developer | Ready | TASK-011 TF-03 done; 후속 Backend scope 대기 | Planner, Reviewer |
+| Reviewer | Ready | TASK-011 `TF03-MAJ-01` re-review approved | Frontend Developer |
 
 ## Latest approval state
 
@@ -23,6 +23,10 @@
 - TASK-004: 사용자 Gmail 승인 완료, 기술 기반 문서 승격 완료
 
 ## Update log
+
+- 2026-08-10: Reviewer가 TASK-011 `TF03-MAJ-01` remediation을 독립 재검토해 승인했다(Blocker 0 / Major 0 / Minor 0). `replayBeforeQuota()`는 store/scope/operation/key 단위로 동일 command를 직렬화하고 record/hash를 quota보다 먼저 검사한다. Comment RATE 및 Proposal OUTAGE 같은-key replay는 첫 201/replay=true와 reserve count를 각각 1/3으로 유지했고, hash mismatch는 409/추가 reserve 없음, 새 key만 reserve, held concurrent Comment는 reserve 1회였다. 컴파일된 outage→retry→stored-replay는 reserve `1→2→2`, Comment 1건/idempotency 1건을 확인했다. strict TF-03 typecheck 0 diagnostics, Vitest 6 files/29 tests, TF-03 19 sources/57 artifacts·inherited TF-04 28/84 coverage, diff check와 task audit이 PASS했다. package script는 local Node22/approved Node24 mismatch로 PASS 주장을 하지 않았고 exact PostgreSQL 18.4는 runtime/URL 부재로 `NOT RUN`/CI fail-closed다. DEC-012에 따라 TASK-011을 `done`으로 동기화해 TASK-014 TF-03 prerequisite를 열었다. Reviewer는 제품 코드·manifest/lock·migration·CI·`docs`·Figma를 수정하지 않았다.
+
+- 2026-08-10: Reviewer가 TASK-011 TF-03 dependency-consuming 제출을 독립 검토해 `changes_requested`로 반환했다(Blocker 0 / Major 1). `TF03-MAJ-01`: Comment/Proposal이 기존 Idempotency-Key/hash replay 조회보다 먼저 `FeedbackCreationQuota.reserve()`를 호출해, 첫 Comment 201 뒤 같은 key/hash 재시도가 quota outage에서 503 및 reserve 2회로 재현됐다. 이는 승인 API contract의 existing key replay(추가 quota/audit/event 없음) → new key만 rate limit 순서와 충돌한다. direct TF-03 strict typecheck 0 diagnostics, Vitest 6 files/28 tests, exact production compile 19 sources/57 artifacts 및 coverage(TF-04 inherited 28/84), diff check는 PASS했으나 package-script는 로컬 Node22/approved Node24 mismatch로 NOT RUN/PASS 미주장이다. Docker/Podman/`psql` 및 `TEST_DATABASE_URL` 부재로 exact PG18.4도 NOT RUN/fail-closed다. Backend는 replay-before-quota와 Comment/Proposal 각각의 replay/no-second-reserve route test를 교정하고 재검토를 요청해야 하며 TASK-014는 계속 차단한다. Reviewer는 제품 코드·manifest/lock·migration·CI·`docs`·Figma를 수정하지 않았다.
 
 - 2026-08-10: Reviewer가 TASK-013 `TF09C-MAJ-01` 교정을 독립 재검토해 승인했다(Blocker 0 / Major 0). actual manifest diff와 lock/source drift, 격리 clean normal frozen(274 reused/0 downloaded)·offline frozen(154 ms)·6 workspace를 확인했고 contracts/domain 선행 build 뒤 표준 API build는 current TF-03 19 sources/57 artifacts 및 TF-04 28 sources/84 artifacts의 JS/map/declaration 1:1을 내며 test output 0이었다. TF-03 JS 하나 제거 시 coverage verifier는 exit 1, rebuild는 PASS였다. API typecheck 0 diagnostics와 13 files/86 tests도 PASS했으며 lock/workspace SHA와 DEC-013 denied build map은 불변이다. TASK-013을 `done`으로 동기화해 TASK-011 dependency-consuming 검증을 열고, TASK-014는 TASK-011 승인 전 계속 차단한다. Reviewer는 제품 코드·manifest/lock·YAML·CI·`docs`·Figma를 수정하지 않았다.
 

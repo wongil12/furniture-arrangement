@@ -1,10 +1,61 @@
 import { createHash } from "node:crypto";
-import { Tf03ApiError, commandStorageKey, type StoredCommandResult, type Tf03MutableState } from "./model.js";
+import { Tf03ApiError, commandStorageKey, type StoredCommandResult, type Tf03MutableState, type Tf03Store } from "./model.js";
 
 const VALID_KEY = /^[\x20-\x7e]{8,128}$/u;
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 type Canonical = null | boolean | string | number | readonly Canonical[] | { readonly [key: string]: Canonical };
+
+/**
+ * Serializes a command key at the store boundary while quota is reserved outside
+ * the content transaction.  This lets an exact retry observe its stored result
+ * before consulting the quota dependency and closes the preflight/reserve race
+ * for concurrent requests handled by the same store.
+ */
+const commandTails = new WeakMap<Tf03Store, Map<string, Promise<void>>>();
+
+export interface IdempotentCommandResponse<Result> {
+  readonly replay: boolean;
+  readonly status: number;
+  readonly value: Result;
+}
+
+export async function replayBeforeQuota<Result>(
+  store: Tf03Store,
+  scopeId: string,
+  operation: string,
+  key: string,
+  hash: string,
+  reserve: () => Promise<void>,
+  create: (state: Tf03MutableState) => IdempotentCommandResponse<Result> | Promise<IdempotentCommandResponse<Result>>,
+): Promise<IdempotentCommandResponse<Result>> {
+  validateIdempotencyKey(key);
+  const storageKey = commandStorageKey(scopeId, operation, key);
+  let tails = commandTails.get(store);
+  if (!tails) {
+    tails = new Map();
+    commandTails.set(store, tails);
+  }
+  const prior = tails.get(storageKey) ?? Promise.resolve();
+  let release!: () => void;
+  const current = new Promise<void>((resolve) => { release = resolve; });
+  tails.set(storageKey, current);
+  await prior;
+  try {
+    const replay = replayOrConflict<Result>(store.state, scopeId, operation, key, hash);
+    if (replay) return replay;
+    await reserve();
+    return store.transaction((state) => {
+      // Recheck after quota reservation so an independently completed command
+      // remains a replay rather than creating a second resource.
+      const concurrentReplay = replayOrConflict<Result>(state, scopeId, operation, key, hash);
+      return concurrentReplay ?? create(state);
+    });
+  } finally {
+    release();
+    if (tails.get(storageKey) === current) tails.delete(storageKey);
+  }
+}
 
 function canonicalJson(value: Canonical): string {
   if (value === null || typeof value === "boolean" || typeof value === "string") return JSON.stringify(value);
@@ -40,4 +91,3 @@ export function replayOrConflict<Result>(state: Tf03MutableState, scopeId: strin
 export function storeCommandResult<Result>(state: Tf03MutableState, record: Omit<StoredCommandResult, "value"> & { readonly value: Result }): void {
   state.idempotency.set(commandStorageKey(record.scopeId, record.operation, record.key), Object.freeze({ ...record, value: structuredClone(record.value) }));
 }
-

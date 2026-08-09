@@ -1,5 +1,5 @@
 import { validateDraftDocumentV1, type DraftDocumentV1 } from "@furniture-arrangement/domain/browser";
-import { replayOrConflict, requestHash, storeCommandResult } from "../drafts/command.js";
+import { replayBeforeQuota, requestHash, storeCommandResult } from "../drafts/command.js";
 import { SignedCursorCodec } from "../drafts/cursor.js";
 import {
   Tf03ApiError, clonePublic, iso,
@@ -8,6 +8,9 @@ import {
 import type { CommandResponse, Page } from "../drafts/service.js";
 import { assertStatus, isEffectivePublic, requirePublicFeedback, requirePublicPost, text, toFeedbackView, toSnapshotView, type FeedbackView, type PublicSnapshotView } from "../posts/service.js";
 import { NO_PROPOSAL_FAULTS, type ProposalFaultInjector } from "./fault.js";
+import type { FeedbackCreationQuota } from "../posts/service.js";
+
+const NO_FEEDBACK_CREATION_QUOTA: FeedbackCreationQuota = Object.freeze({ reserve: async () => undefined });
 
 export interface ProposalPlacementInput { readonly snapshotFurnitureId: string; readonly xMm: number; readonly yMm: number; readonly rotation: Rotation }
 export interface CreateProposalInput {
@@ -66,16 +69,20 @@ function validateProposal(snapshot: LayoutSnapshotRecord, input: CreateProposalI
 }
 
 export class ProposalService {
-  constructor(private readonly store: Tf03Store, private readonly runtime: Tf03Runtime, private readonly cursors: SignedCursorCodec, private readonly faults: ProposalFaultInjector = NO_PROPOSAL_FAULTS) {}
+  constructor(
+    private readonly store: Tf03Store,
+    private readonly runtime: Tf03Runtime,
+    private readonly cursors: SignedCursorCodec,
+    private readonly faults: ProposalFaultInjector = NO_PROPOSAL_FAULTS,
+    private readonly feedbackCreationQuota: FeedbackCreationQuota = NO_FEEDBACK_CREATION_QUOTA,
+  ) {}
 
   async create(authorId: string, authorDisplayName: string, postId: string, input: CreateProposalInput, idempotencyKey: string): Promise<CommandResponse<{ readonly proposalId: string; readonly feedback: FeedbackView }>> {
     if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).sort().join(",") !== "baseLayoutSnapshotId,description,placements,publicDisclosureAcknowledged,unchangedProposalAcknowledged") throw new Tf03ApiError(400, "VALIDATION_FAILED", "입력값을 확인해 주세요.");
     if (input.publicDisclosureAcknowledged !== true) throw new Tf03ApiError(422, "PUBLIC_DISCLOSURE_REQUIRED", "공개 고지를 확인해 주세요.");
     const hash = requestHash({ postId, baseLayoutSnapshotId: input.baseLayoutSnapshotId, description: input.description.trim(), placements: input.placements as never, publicDisclosureAcknowledged: true, unchangedProposalAcknowledged: input.unchangedProposalAcknowledged });
-    return this.store.transaction((state) => {
-      const scopeId = `user:${authorId}`;
-      const prior = replayOrConflict<{ readonly proposalId: string; readonly feedback: FeedbackView }>(state, scopeId, "CREATE_PROPOSAL", idempotencyKey, hash);
-      if (prior) return prior;
+    const scopeId = `user:${authorId}`;
+    return replayBeforeQuota(this.store, scopeId, "CREATE_PROPOSAL", idempotencyKey, hash, () => this.feedbackCreationQuota.reserve("PROPOSAL", authorId), (state) => {
       const post = requirePublicPost(state, postId);
       const snapshot = state.snapshots.get(post.layoutSnapshotId);
       if (!snapshot) throw new Tf03ApiError(409, "SNAPSHOT_INTEGRITY_ERROR", "기준 배치를 확인할 수 없습니다.");

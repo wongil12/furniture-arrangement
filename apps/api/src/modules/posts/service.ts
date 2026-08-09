@@ -1,4 +1,4 @@
-import { replayOrConflict, requestHash, storeCommandResult } from "../drafts/command.js";
+import { replayBeforeQuota, requestHash, storeCommandResult } from "../drafts/command.js";
 import { SignedCursorCodec } from "../drafts/cursor.js";
 import {
   Tf03ApiError, clonePublic, iso,
@@ -8,6 +8,16 @@ import {
 import type { CommandResponse, Page } from "../drafts/service.js";
 
 const STATUSES = new Set<ReceptionStatus>(["OPEN", "ACKNOWLEDGED", "PLANNED", "DECLINED"]);
+
+/**
+ * Structural consumer port for TASK-012's `FeedbackCreationQuota`. Keeping the
+ * port local avoids pulling the TF-04 runtime graph into the isolated TF-03
+ * production build; `FeedbackCreationQuotaAdapter` satisfies this shape.
+ */
+export interface FeedbackCreationQuota {
+  reserve(kind: "COMMENT" | "PROPOSAL", authorUserId: string): Promise<void>;
+}
+const NO_FEEDBACK_CREATION_QUOTA: FeedbackCreationQuota = Object.freeze({ reserve: async () => undefined });
 
 export interface FeedbackView { readonly id: string; readonly kind: FeedbackKind; readonly receptionStatus: ReceptionStatus; readonly statusRevision: number; readonly statusChangedAt: string; readonly statusChangedByRole: "POST_AUTHOR" | null; readonly createdAt: string }
 export type FeedbackCounts = Readonly<Record<ReceptionStatus, number>>;
@@ -87,7 +97,12 @@ function text(value: unknown, maximum: number): string {
 }
 
 export class PostService {
-  constructor(private readonly store: Tf03Store, private readonly runtime: Tf03Runtime, private readonly cursors: SignedCursorCodec) {}
+  constructor(
+    private readonly store: Tf03Store,
+    private readonly runtime: Tf03Runtime,
+    private readonly cursors: SignedCursorCodec,
+    private readonly feedbackCreationQuota: FeedbackCreationQuota = NO_FEEDBACK_CREATION_QUOTA,
+  ) {}
 
   get(postId: string): PublicPostView {
     const post = requirePublicPost(this.store.state, postId);
@@ -122,10 +137,8 @@ export class PostService {
     const body = text(input.body, 1_000);
     if (input.publicDisclosureAcknowledged !== true) throw new Tf03ApiError(422, "PUBLIC_DISCLOSURE_REQUIRED", "공개 고지를 확인해 주세요.");
     const hash = requestHash({ postId, body, publicDisclosureAcknowledged: true });
-    return this.store.transaction((state) => {
-      const scopeId = `user:${authorId}`;
-      const prior = replayOrConflict<{ readonly commentId: string; readonly feedback: FeedbackView }>(state, scopeId, "CREATE_COMMENT", idempotencyKey, hash);
-      if (prior) return prior;
+    const scopeId = `user:${authorId}`;
+    return replayBeforeQuota(this.store, scopeId, "CREATE_COMMENT", idempotencyKey, hash, () => this.feedbackCreationQuota.reserve("COMMENT", authorId), (state) => {
       requirePublicPost(state, postId);
       const now = this.runtime.now();
       const feedback: FeedbackRecord = Object.freeze({ id: this.runtime.newId("feedback"), postId, authorId, authorDisplayName, kind: "COMMENT", receptionStatus: "OPEN", statusRevision: 0, statusChangedAtMs: now, statusChangedBy: null, publicDisclosurePolicyVersion: this.runtime.publicDisclosurePolicyVersion, publicDisclosureAcknowledgedAtMs: now, createdAtMs: now, ownPublic: true });

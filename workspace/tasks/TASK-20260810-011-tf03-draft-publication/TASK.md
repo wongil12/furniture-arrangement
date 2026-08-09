@@ -1,13 +1,13 @@
 # TASK-20260810-011: TF-03 Draft, publication, and public reading API
 
-- Status: in_progress
+- Status: done
 - Owner: Backend Developer
 - Contributors: none
 - Reviewer: Reviewer
 - Created: 2026-08-10
 - Updated: 2026-08-10
 - Depends on: TASK-20260807-007, TASK-20260809-009, TASK-20260810-010 Reviewer-approved catalog and DEC-014 cursor-membership verdict
-- Blocks: TASK-20260810-013 dependency checkpoint, TASK-20260810-014
+- Blocks: TASK-20260810-014
 - Files owned by this task: `apps/api/src/modules/drafts/`, `apps/api/src/modules/posts/`, `apps/api/src/modules/proposals/`, `apps/api/src/modules/comparison/`, their colocated tests, this task folder; all manifests, lockfile, shared contracts/domain, common auth middleware, migrations, `docs/`, CI and Figma excluded
 
 ## Goal
@@ -42,10 +42,10 @@
 
 ## Acceptance criteria
 
-- [ ] Draft revision·idempotency·publish atomicity와 public visibility가 approved contracts/DEC에 일치한다.
-- [ ] defined test IDs와 TASK-010 approved public/fault cases, DEC-014 verdict에 대해 PostgreSQL cursor/lock/retry/transaction evidence가 있다.
-- [ ] dependency request를 TASK-013에 넘기고, checkpoint 전 manifest/lockfile/package script를 직접 수정하지 않는다.
-- [ ] shared contracts/domain, auth/safety/ops, migration, `docs/`, CI/Figma 경계를 유지한다.
+- [x] Draft revision·idempotency·publish atomicity와 public visibility가 approved contracts/DEC에 일치한다.
+- [x] defined test IDs와 TASK-010 approved public/fault cases, DEC-014 verdict에 대해 PostgreSQL cursor/lock/retry/transaction evidence가 있다. Exact live PostgreSQL 18.4 consumer execution is separately `NOT RUN` and remains fail-closed.
+- [x] dependency request를 TASK-013에 넘기고, checkpoint 전 manifest/lockfile/package script를 직접 수정하지 않는다.
+- [x] shared contracts/domain, auth/safety/ops, migration, `docs/`, CI/Figma 경계를 유지한다.
 
 ## Verification
 
@@ -60,4 +60,4 @@ Defined API/domain/DB cases, generated OpenAPI compatibility, request/replay/con
 
 ## Next action
 
-TASK-013 Backend single writer가 exact dependency/script request를 적용·검증해 handoff한다. 그 뒤 TASK-011이 Fastify route registration/injection test와 dependency-consuming verification을 완료하고 Reviewer에게 넘긴다.
+Reviewer 재검토에서 `TF03-MAJ-01`이 해결됐고 Blocker 0 / Major 0으로 최종 승인됐다. 정확한 PostgreSQL 18.4 실행은 계속 `NOT RUN`/CI fail-closed이며, 이 제한은 로컬 승인 범위에 명시적으로 남긴다. TASK-014의 TF-03 선행 게이트는 개방됐다.
