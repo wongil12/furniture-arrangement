@@ -2,9 +2,9 @@
 
 ## Current phase
 
-- 상태: TASK-011 TF-03 `done`(Blocker 0 / Major 0; `TF03-MAJ-01` resolved); TASK-012 TF-04 `done`(live PG18.4 `NOT RUN` fail-closed); TASK-013 TF-09-C `done`; TASK-015 `done`
-- 현재 소유자: Frontend Developer — TASK-014 TF-06 prerequisite handoff may begin
-- 다음 handoff: Reviewer TASK-011 approved handoff → Frontend Developer / TASK-014
+- 상태: TASK-014 TF-06 `done` (Approved: Blocker 0 / Major 0; TF06-MAJ-01~03 resolved; Node24 strict 0 diagnostics / harness 29)
+- 현재 소유자: Frontend Developer — TF-07 browser/API/AT evidence
+- 다음 handoff: TF-07 browser/API/AT/viewport/touch/zoom evidence (NOT RUN)
 - 세션 재개 지점: `workspace/shared/SESSION_CONTEXT.md`
 
 ## Role status
@@ -13,9 +13,9 @@
 |---|---|---|---|
 | Planner | Ready | TASK-010 catalog/DEC-014 승인 완료; 후속 의미 변경 시 조정 | Backend Developer, Reviewer |
 | Designer | Agent review | TASK-002 UX·접근성 문서와 Figma `00`~`11` 프레임 작성·스크린샷·구조 QA 완료 | Reviewer, Frontend Developer |
-| Frontend Developer | Ready | TASK-014 TF-06은 TF-03/04/09-C approved handoff를 소비할 수 있음 | Frontend Developer |
+| Frontend Developer | Ready | TASK-014 TF-06 done; TF-07 browser/API/AT evidence를 시작할 수 있음 | Frontend Developer, Reviewer |
 | Backend Developer | Ready | TASK-011 TF-03 done; 후속 Backend scope 대기 | Planner, Reviewer |
-| Reviewer | Ready | TASK-011 `TF03-MAJ-01` re-review approved | Frontend Developer |
+| Reviewer | Ready | TASK-014 TF-06 Approved/done; TF-07 evidence 대기 | Frontend Developer |
 
 ## Latest approval state
 
@@ -23,6 +23,14 @@
 - TASK-004: 사용자 Gmail 승인 완료, 기술 기반 문서 승격 완료
 
 ## Update log
+
+- 2026-08-10: Reviewer가 TASK-014 TF-06 `TF06-MAJ-01~03` remediation을 독립 재검토해 승인했다(Blocker 0 / Major 0 / Minor 0). safety UI가 approved TF-04 withdraw `ACCIDENTAL_PUBLICATION`/`PRIVACY`/`NO_LONGER_WANTED`/`OTHER`, report `PERSONAL_INFORMATION`/`HARASSMENT`/`SPAM`/`UNSAFE_CONTENT`/`COPYRIGHT`/`OTHER` wire enums만 생성함을 API source 및 harness로 대조했다. editor의 canonical DOM list/Inspector·delegated click/pointer/touch/keyboard reducer actions·named delete dialog·focus fallback, comparison의 roving tab/panels·original/proposal x/y/rotation text table·Canvas highlight action을 확인했다. Node24 strict 0 diagnostics, compiled harness 29 assertions, diff check와 exact task audit은 PASS했다. DEC-012에 따라 TASK-014를 `done`으로 동기화한다. TF-07 browser/API/AT/viewport/touch/zoom evidence는 `NOT RUN`으로 남는다. Reviewer는 제품 코드·manifest/lock·API/domain/contracts·CI·docs·Figma를 수정하지 않았다.
+
+- 2026-08-10: Frontend Developer가 TASK-014 TF-06 `TF06-MAJ-01~03` remediation을 `agent_review`로 재제출했다. safety UI는 approved TF-04 withdraw `ACCIDENTAL_PUBLICATION`/`PRIVACY`/`NO_LONGER_WANTED`/`OTHER`, report `PERSONAL_INFORMATION`/`HARASSMENT`/`SPAM`/`UNSAFE_CONTENT`/`COPYRIGHT`/`OTHER` wire enums만 생성한다. editor는 canonical DOM object list/Inspector, delegated click·pointer/touch·keyboard reducer actions, named delete dialog, next/previous/list-heading focus fallback을 제공한다. comparison은 roving original/proposal tab-panels와 모든 행의 original/proposal x/y/rotation text table 및 Canvas highlight action을 제공한다. Node24 strict 0 diagnostics, compiled harness 29 assertions, diff check와 task audit은 PASS했다. TF-07 browser/API/AT/viewport/zoom은 여전히 `NOT RUN`; manifest/lock/API/domain/contracts/docs/Figma는 변경하지 않았다.
+
+- 2026-08-10: Reviewer가 TASK-014 TF-06 owned source를 독립 검토해 `changes_requested`로 반환했다(Blocker 0 / Major 3 / Minor 1). `TF06-MAJ-01`: safety form이 승인 TF-04 wire enum과 다른 withdraw/report 값을 생성한다. `TF06-MAJ-02`: editor는 inert action markup과 빈 object nav만 내고 canonical DOM list/Inspector·delete/focus·keyboard/touch activation이 없다. `TF06-MAJ-03`: comparison은 operable tab/panel과 원본/제안 x/y/rotation 텍스트 표를 갖지 않는다. Node24 strict 0 diagnostics와 compiled harness 17 assertions, diff check, task audit은 PASS했다. Browser/API/AT/viewport/zoom은 TF-07 `NOT RUN`이며 이 return 사유가 아니다. Reviewer는 제품 코드·manifest/lock·API/domain/contracts·CI·docs·Figma를 수정하지 않았다.
+
+- 2026-08-10: Frontend Developer가 TASK-014 TF-06 owned UI source를 구현해 `agent_review`로 전환했다. editor reducer/SVG, public comparison/feedback/safety presentation, UI accessibility primitives와 17-assertion Node 24 harness가 strict TypeScript 0 diagnostics로 PASS했다. live API/shell composition과 browser/AT viewport·zoom evidence는 TF-07 범위로 `NOT RUN`이며 manifest/lock/API/Figma는 변경하지 않았다.
 
 - 2026-08-10: Reviewer가 TASK-011 `TF03-MAJ-01` remediation을 독립 재검토해 승인했다(Blocker 0 / Major 0 / Minor 0). `replayBeforeQuota()`는 store/scope/operation/key 단위로 동일 command를 직렬화하고 record/hash를 quota보다 먼저 검사한다. Comment RATE 및 Proposal OUTAGE 같은-key replay는 첫 201/replay=true와 reserve count를 각각 1/3으로 유지했고, hash mismatch는 409/추가 reserve 없음, 새 key만 reserve, held concurrent Comment는 reserve 1회였다. 컴파일된 outage→retry→stored-replay는 reserve `1→2→2`, Comment 1건/idempotency 1건을 확인했다. strict TF-03 typecheck 0 diagnostics, Vitest 6 files/29 tests, TF-03 19 sources/57 artifacts·inherited TF-04 28/84 coverage, diff check와 task audit이 PASS했다. package script는 local Node22/approved Node24 mismatch로 PASS 주장을 하지 않았고 exact PostgreSQL 18.4는 runtime/URL 부재로 `NOT RUN`/CI fail-closed다. DEC-012에 따라 TASK-011을 `done`으로 동기화해 TASK-014 TF-03 prerequisite를 열었다. Reviewer는 제품 코드·manifest/lock·migration·CI·`docs`·Figma를 수정하지 않았다.
 

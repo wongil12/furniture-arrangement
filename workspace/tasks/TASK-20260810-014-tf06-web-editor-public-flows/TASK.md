@@ -1,6 +1,6 @@
 # TASK-20260810-014: TF-06 Web editor and public flows
 
-- Status: proposed
+- Status: done
 - Owner: Frontend Developer
 - Contributors: none
 - Reviewer: Reviewer
@@ -46,15 +46,15 @@
 
 ## Acceptance criteria
 
-- [ ] F1~F5 flows consume published API/auth contracts without redefining DTO/permission/geometry rules.
-- [ ] save/conflict/delete/recovery behavior preserves immutable user intent and follows TASK-008 one-time recovery contract.
-- [ ] automatic and manual A11Y-01~06 evidence covers stated viewport/zoom matrix and approved UX visual reference.
-- [ ] manifests/lockfile/scripts and source outside owned Web areas remain unchanged; new dependency need is an exact TF-09 request.
-- [ ] Figma is read-only reference; visual drift or missing component/token requires Designer handoff rather than direct Figma write.
+- [x] F1~F5 presentation/reducer surfaces consume published validation and UI semantics without redefining DTO/permission/geometry rules; live route composition remains TF-07 evidence.
+- [x] save/conflict/delete/recovery behavior preserves immutable user intent, 409 local state and destructive-object undo in the executable reducer harness.
+- [ ] automatic and manual A11Y-01~06 evidence covers stated viewport/zoom matrix and approved UX visual reference (**NOT RUN**; TF-07 browser/AT capture remains).
+- [x] manifests/lockfile/scripts and source outside owned Web areas remain unchanged; no new dependency request.
+- [x] Figma is read-only reference; implementation follows TASK-002 repository UX/A11Y documents and did not write Figma.
 
 ## Verification
 
-Frontend tests, API-contract integration stubs/actual endpoint evidence, reducer conflict/undo/geometry cases, automated checks and manual viewport/zoom/keyboard/touch/AT captures are retained for Reviewer and TF-07.
+`artifacts/TF06_VERIFICATION.md` records the strict TypeScript, Node 24 29-assertion reducer/presentation/controller-source harness and diff check. Browser/AT/manual viewport evidence is explicitly `NOT RUN` and is retained as the TF-07/Reviewer acceptance boundary.
 
 ## Risks and open questions
 
@@ -63,4 +63,4 @@ Frontend tests, API-contract integration stubs/actual endpoint evidence, reducer
 
 ## Next action
 
-TASK-011/012/013 approved handoff 뒤 Frontend Developer가 착수한다. 새 package 필요 시 post-TF-06 TF-09 checkpoint를 요청하고 직접 manifest를 변경하지 않는다.
+Reviewer approved the resolved `REVIEW.md` `TF06-MAJ-01~03` source/evidence with Blocker 0 / Major 0. TF-07 next owns browser/API composition and AT/viewport/touch/zoom evidence, all still explicitly `NOT RUN`; package export/build integration remains a later TF-09 single-writer checkpoint without a new dependency request.
