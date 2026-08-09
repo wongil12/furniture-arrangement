@@ -2,9 +2,9 @@
 
 ## Current phase
 
-- 상태: TASK-009 Reviewer 승인 완료; TASK-007 dependency-consuming 구현 재개
-- 현재 소유자: Backend Developer — domain/contracts/migrations
-- 다음 handoff: Backend Developer → Reviewer → TF-03/04/05
+- 상태: TASK-007 TF-02 Reviewer 승인·완료; downstream handoff 개방
+- 현재 소유자: 각 후속 태스크 소유자 — TF-03/04/05/10 착수 준비
+- 다음 handoff: Backend → TF-03/04/10, Frontend → TASK-008/TF-05; workflow는 TF-01 foundation 소유
 - 세션 재개 지점: `workspace/shared/SESSION_CONTEXT.md`
 
 ## Role status
@@ -13,9 +13,9 @@
 |---|---|---|---|
 | Planner | Agent review | TASK-004 기술 기반·구현 태스크 맵 작성 완료; feasibility finding 조정, OQ-05 보존 정책 결정 필요 | Frontend Developer, Backend Developer, Reviewer |
 | Designer | Agent review | TASK-002 UX·접근성 문서와 Figma `00`~`11` 프레임 작성·스크린샷·구조 QA 완료 | Reviewer, Frontend Developer |
-| Frontend Developer | Ready for review | TASK-004 Web/package/test feasibility 검토 | Planner, Reviewer |
-| Backend Developer | Ready for review | TASK-009 DEC-013 allowBuilds remediation·fresh normal install 완료 | Reviewer |
-| Reviewer | Ready | TASK-009 TF09B-MAJ-01 해결과 YAML ownership return 조건 재검토 | Backend Developer, TASK-006, TASK-007 |
+| Frontend Developer | Ready | TASK-007 prerequisite 완료; TASK-008/TF-05 착수 handoff 가능 | Planner, Reviewer |
+| Backend Developer | Ready | TASK-007 승인·완료; TF-03/04/10 착수 handoff 가능 | Planner, Reviewer |
+| Reviewer | Review complete | TASK-007 Approved(Blocker 0 / Major 0); workflow ownership TF-01 반환 확인 | Downstream task owners |
 
 ## Latest approval state
 
@@ -23,6 +23,14 @@
 - TASK-004: 사용자 Gmail 승인 완료, 기술 기반 문서 승격 완료
 
 ## Update log
+
+- 2026-08-10: Reviewer가 TASK-007 `TF02-MAJ-01~03` remediation을 재검토해 승인했다(Blocker 0 / Major 0 / Minor 0). domain 23/23, contracts 5/5, DB static 6/6, typecheck/build, integration compile, OpenAPI diff와 browser bundle을 독립 재실행했고 10,000 accept·10,001/15,000 reject를 build 산출물에서 확인했다. 통합 resolver는 Compose의 exact `postgres:18.4-bookworm@sha256:882236b8…fa382`를 반환한다. 로컬 dynamic PostgreSQL은 runtime 부재로 `NOT RUN`이지만 bounded TF-02 job이 기존 terminal `TF-01 required gate`의 필수 success dependency라서 fail-closed 승인 경계를 충족한다. TASK-007을 `approved`를 거쳐 `done`으로 동기화하고 TF-03/04/05/10 handoff를 열었다. `.github/workflows/ci-foundation.yml` 임시 소유권은 TASK-006/TF-01 foundation owner에게 반환됐다. Reviewer는 제품 코드·SQL·workflow·manifest/lockfile·승인 docs를 수정하지 않았다.
+
+- 2026-08-09: Backend Developer가 TASK-007 TF02-MAJ-01~03 remediation을 완료했다. bounded `TF-02 PostgreSQL contract required check`를 기존 branch-protection 대상 `TF-01 required gate` dependency로 연결했고, 통합 경로는 승인 Compose의 exact PostgreSQL 18.4 Bookworm digest를 단일 기준으로 읽는다. 가구 width/depth 100~10,000 mm를 domain/TypeBox/Snapshot SQL에 일치시키고 10,000 accept, 10,001/15,000 reject를 검증했다. domain 23/23, contracts 5/5, DB static 6/6, typecheck/build, integration executable compile, OpenAPI diff, browser bundle, workflow YAML/required graph가 PASS했다. 로컬 dynamic PostgreSQL은 runtime 부재로 `NOT RUN`이며 CI 실행 전 PASS로 주장하지 않는다. TASK-007은 `agent_review`이고 downstream 차단은 Reviewer 재승인까지 유지한다.
+
+- 2026-08-09: Reviewer가 TASK-007 TF-02를 독립 검토해 `changes_requested`로 반환했다(Blocker 0 / Major 3 / Minor 0). static DB 5/5는 실제 PostgreSQL DDL·deferred trigger·role 집행 증거가 아니며 TF-02 required gate가 없어 dynamic `NOT RUN`을 승인 경계로 수용하지 않았다(`TF02-MAJ-01`). 수동 통합 경로는 승인된 digest-pinned PostgreSQL 18.4가 아닌 floating `postgres:17-alpine`을 사용한다(`TF02-MAJ-02`). 승인 FR-03의 가구 각 변 10,000 mm 상한이 decoder/domain/SQL에 누락되어 15,000 mm 문서가 `ok:true`/`publishable:true`로 재현됐다(`TF02-MAJ-03`). Backend remediation과 Reviewer 재검토 전 TF-03/04/05/10 소비는 차단한다. Reviewer는 제품 코드·SQL·manifest/lockfile·승인 docs를 수정하지 않았다.
+
+- 2026-08-09: Backend Developer가 TASK-007 TF-02 구현과 로컬 검증을 완료했다. GEO-V1-01~19/HASH-01~04 및 10,000-run property fixture, runtime DTO/version/safe-integer decoder, browser/server/test exports, generated OpenAPI diff와 browser bundle audit가 통과했다. PostgreSQL migration에는 immutable Snapshot/audit/event, Feedback subtype·Proposal complete-set·Report/Takedown same-target deferred guard, physical FK/XOR/unique/partial index, restricted `reason_note` projection을 반영했다. advisory-lock/checksum/DDL-policy runner와 DB static test 5/5도 통과했다. 호스트에 Docker/Podman/PostgreSQL runtime이 없어 Testcontainers 동적 검증은 `NOT RUN`이며 PASS로 주장하지 않는다. manifest/lockfile과 승인 docs는 변경하지 않았고 TASK-007은 `agent_review`다.
 
 - 2026-08-09: Backend Developer가 TASK-009 TF09B-MAJ-01을 DEC-013 범위에서 해결했다. `pnpm-workspace.yaml`에만 `esbuild:true`, `protobufjs:false`, `ssh2:false`, `cpu-features:false`를 추가했다. 별도 no-`node_modules` workspace의 normal frozen install은 225 package와 esbuild postinstall을 포함해 1.4초 PASS, normal offline frozen은 231ms PASS했다. 자동 미결정 build는 0, 세 package는 명시 차단, esbuild binary는 `0.28.2`, 6 workspace와 manifest/lock hash 불변도 확인했다. TASK-009은 `agent_review`이며 승인·완료 뒤 YAML 소유는 TASK-006/TF-01로 반환되고 그전 TASK-007은 대기한다.
 - 2026-08-09: Planner가 TASK-009 Reviewer Major 해결을 위해 DEC-013 Accepted를 기록했다. TASK-009 Backend single writer가 remediation 동안 `pnpm-workspace.yaml`의 `allowBuilds` 정책만(`esbuild:true`, `protobufjs:false`, `ssh2:false`, `cpu-features:false`) 수정하며, Reviewer 승인·완료 뒤 해당 파일은 TASK-006/TF-01 foundation ownership으로 반환된다. TASK-009은 `changes_requested`이고 manifest/lock/source는 변경하지 않았다.

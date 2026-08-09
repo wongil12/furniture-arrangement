@@ -8,6 +8,6 @@
 | TASK-20260807-004-technical-foundation | 기술 기반과 구현 경계 확정 | done | Planner | Reviewer | Approved | TF-09-A bootstrap manifest/lockfile 시작 |
 | TASK-20260807-005-workspace-bootstrap | TF-09-A Workspace manifest bootstrap | done | Backend Developer | Reviewer | Approved | TASK-006 handoff 완료 |
 | TASK-20260807-006-workspace-ci-scaffold | TF-01 Workspace/CI scaffold | done | Backend Developer | Reviewer | Approved | TASK-007 handoff 완료 |
-| TASK-20260807-007-domain-contract-migrations | TF-02 Domain/contracts/migrations | in_progress | Backend Developer | Reviewer | Pending | TF-02 구현 및 dependency request |
+| TASK-20260807-007-domain-contract-migrations | TF-02 Domain/contracts/migrations | done | Backend Developer | Reviewer | Approved | TF-03/04/05/10 handoff; workflow ownership TF-01 반환 |
 | TASK-20260807-008-web-shell-contract-client | TF-05 Web shell/contract client | proposed | Frontend Developer | Reviewer | - | TASK-007 및 TASK-002 UX handoff 후 TF-05 |
 | TASK-20260809-009-tf09b-dependency-checkpoint | TF-09-B Dependency checkpoint | done | Backend Developer | Reviewer | Approved | TASK-007 dependency-consuming 구현 재개 |

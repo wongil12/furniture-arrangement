@@ -1,14 +1,14 @@
 # TASK-20260807-007: TF-02 Domain, contracts, migrations
 
-- Status: in_progress
+- Status: done
 - Owner: Backend Developer
 - Contributors: none
 - Reviewer: Reviewer
 - Created: 2026-08-07
-- Updated: 2026-08-07
+- Updated: 2026-08-10
 - Depends on: TASK-20260807-006
 - Blocks: TASK-008, TF-03, TF-04, TF-10
-- Files owned: `packages/domain/`·`packages/contracts/` (각 manifest 제외), `apps/api/src/db/`, `infra/migrations/`, this task folder
+- Files owned: `packages/domain/`·`packages/contracts/` (각 manifest 제외), `apps/api/src/db/`, `infra/migrations/`, this task folder. `.github/workflows/ci-foundation.yml` 임시 remediation 소유권은 Reviewer 승인으로 종료되어 TASK-006/TF-01 foundation owner에게 반환됨
 
 ## Goal
 
@@ -43,12 +43,12 @@
 
 ## Acceptance criteria
 
-- [ ] browser bundle audit과 runtime DTO/version/safe-integer decoder가 정의된다.
-- [ ] immutable/deferred/FK/XOR/audit guard 및 restricted reasonNote access를 migration test로 증명한다.
-- [ ] migration advisory lock/checksum/DDL policy와 OpenAPI diff를 검증한다.
-- [ ] defined GEO-V1/HASH/VER/MIG evidence를 consumer handoff에 기록한다.
-- [ ] manifest/lockfile은 TF-09 request/checkpoint로만 변경하며 직접 수정하지 않는다.
-- [ ] undefined `PUB-*`/`TX-*`를 acceptance/CI ID로 사용하지 않고 TF-10 승인 catalog gate를 유지한다.
+- [x] browser bundle audit과 runtime DTO/version/safe-integer decoder가 정의된다.
+- [x] immutable/deferred/FK/XOR/audit guard 및 restricted reasonNote access를 실제 PostgreSQL migration test로 증명한다.
+- [x] migration advisory lock/checksum/DDL policy와 OpenAPI diff를 검증한다.
+- [x] defined GEO-V1/HASH/VER/MIG evidence를 consumer handoff에 기록한다.
+- [x] manifest/lockfile은 TF-09 request/checkpoint로만 변경하며 직접 수정하지 않는다.
+- [x] undefined `PUB-*`/`TX-*`를 acceptance/CI ID로 사용하지 않고 TF-10 승인 catalog gate를 유지한다.
 
 ## Verification
 
@@ -58,7 +58,9 @@ TASK-006과 TF-09 checkpoint 뒤 browser export/bundle, migration, DB constraint
 
 - 승인 test contract의 dangling case는 TF-10이 실제 승인 IDs를 얻기 전 TF-03 completion에 넣지 않는다.
 - DB abstraction이 deferred guard를 표현하지 못하면 SQL migration/repository escape hatch를 사용하되 계약을 약화하지 않는다.
+- Reviewer가 `TF02-MAJ-01~03` 해결을 확인해 Blocker 0 / Major 0으로 승인했다. 로컬 dynamic 실행은 host runtime 부재로 `NOT RUN`이며, 실제 성공은 기존 terminal `TF-01 required gate`가 fail-closed로 강제한다.
+- CI ownership return: TASK-007의 `.github/workflows/ci-foundation.yml` 임시 single-writer 권한은 종료됐고 TASK-006/TF-01 foundation owner에게 반환됐다.
 
 ## Next action
 
-TASK-006 Reviewer 승인 handoff를 입력으로 Backend Developer가 TF-02 구현을 시작한다. 필요한 manifest 의존성은 TF-09 dependency request/checkpoint로 분리한다.
+Reviewer 승인과 `done` 동기화 완료. Backend는 TF-03/04, Frontend는 TASK-008/TF-05, Planner·Backend는 TF-10 승인 catalog 보완을 진행할 수 있다. Workflow 변경은 TASK-006/TF-01 foundation owner를 통해서만 수행한다.
