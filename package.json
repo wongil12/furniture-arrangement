@@ -16,6 +16,7 @@
     "workspace:list": "pnpm --recursive --depth -1 list"
   },
   "devDependencies": {
+    "@playwright/test": "1.57.0",
     "turbo": "2.10.7",
     "typescript": "7.0.2"
   }

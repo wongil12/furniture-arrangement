@@ -1,6 +1,6 @@
 # TASK-20260810-016: TF-07 Browser, API integration, and accessibility evidence
 
-- Status: blocked
+- Status: in_progress
 - Owner: Frontend Developer
 - Contributors: none
 - Reviewer: Reviewer
@@ -42,20 +42,19 @@
 
 ## Acceptance criteria
 
-- [ ] F1~F5 critical flows run against composed browser/API fixtures without redefining contracts. (**BLOCKED**: browser runner and composed Web/API fixture are absent.)
-- [ ] keyboard, focus, touch, live-region and comparison text fallback pass. (**BLOCKED**: executable fixture is present, but cannot be run against a composed application.)
-- [ ] 320/768/1024/1440 and 200/400% evidence is recorded; NOT RUN is never reported as PASS. (**BLOCKED**: matrix/configuration present; no actual browser capture.)
+- [ ] F1~F5 critical flows run against the approved TASK-017 composed fixture with the TASK-018 runner.
+- [ ] keyboard, focus, touch, live-region and comparison text fallback pass.
+- [ ] 320/768/1024/1440 and 200/400% evidence is recorded; NOT RUN is never reported as PASS.
 - [ ] manifests/lock/source outside ownership remain unchanged; dependency needs are requests only.
 
 ## Verification
 
-Installed Chrome lacks a project browser driver and the application lacks a composed Web/API fixture lifecycle. `tests/e2e/` contains the dependency-free contract, local API boundary runner, and deferred browser fixture; `artifacts/DEPENDENCY_REQUEST.md` records the exact single-writer request. No final acceptance is claimed.
+TASK-017 supplied the approved composed lifecycle and TASK-018 supplied exact Playwright 1.57.0 with a verified Chromium executable. Browser evidence collection resumes; no final acceptance is claimed until results are recorded.
 
 ## Risks and open questions
 
-- Existing manifests may not expose a browser runner; request-only TF-09 checkpoint may be necessary.
 - Manual AT evidence requires an available browser and accessibility inspection surface.
 
 ## Next action
 
-TF-09 must action the dependency request and Web/API owners must provide the composed fixture lifecycle. Frontend then runs `tests/e2e/tf07-browser.fixture.spec.ts`, collects capture/AT evidence, and returns to Reviewer.
+Frontend runs the browser fixture through the TASK-017 lifecycle, collects capture/AT evidence, and returns to Reviewer.

@@ -156,3 +156,8 @@
 - 2026-08-07: 연결된 Gmail 계정 자신에게 TASK-002 UX·접근성·Figma 승인 요청 메일을 발송했다. 같은 스레드의 명시적 승인 또는 수정 요청 회신을 기다린다.
 - 2026-08-07: TASK-004 기술 기반은 Reviewer 재검토를 통과했다(Blocker 0 / Major 0). 연결된 Gmail 계정 자신에게 승인 요청을 발송했으며, 명시적 승인 전에는 TF-01~10 구현을 시작하지 않는다.
 - 2026-08-07: Designer가 Figma 연결 복구를 확인하고 TASK-002의 `MVP UX · TASK-002` 페이지에 `00 / UX Overview`~`11 / Accessibility annotations` 12개 프레임을 작성했다. 각 프레임과 전체 페이지를 스크린샷으로 검토했고 frame 12/missing 0/test node 0/text 60/Noto Sans KR 구조 QA를 통과했다. `FIGMA_INDEX.md`와 태스크 아티팩트·handoff를 동기화하고 TASK-002를 `agent_review`로 전환했다. 사용자 승인이나 docs 승격은 수행하지 않았다.
+- 2026-08-10: TASK-016의 독립 차단 요인을 TASK-017 composed runtime과 TASK-018 Playwright checkpoint로 분리했다. 전체 대화 전달 없이 최대 2개 에이전트가 각각 소유 파일만 병렬 처리하며, 다음 담당자는 Backend Developer다.
+- 2026-08-10: TASK-018은 `@playwright/test@1.57.0` exact pin, frozen/offline 설치, 격리 Chromium 다운로드·headless launch를 통과해 `agent_review`로 이동했다. TASK-016 실제 시나리오는 TASK-017 composed runtime을 기다린다.
+- 2026-08-10: TASK-017은 단일 bounded launcher, 승인 HTTP route 기반 seed, TF07 환경값 5개 전달, 종료 후 포트 해제를 검증해 `agent_review`로 이동했다. 실제 브라우저 증거는 TASK-016 범위로 유지한다.
+- 2026-08-10: Reviewer가 TASK-018을 Blocker 0 / Major 0으로 승인했다. exact Playwright runner와 임시 Chromium 실행 가능성이 확보됐으며 TASK-016은 TASK-017 승인만 기다린다.
+- 2026-08-10: TASK-017 signal cleanup Major를 수정하고 독립 재검토 24+12 assertions를 통과해 Reviewer가 Blocker 0 / Major 0으로 승인했다. TASK-016을 `in_progress`로 재개해 실제 browser/viewport/zoom/a11y 증거 수집으로 넘긴다.
