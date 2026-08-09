@@ -1,0 +1,15 @@
+{
+  "name": "@furniture-arrangement/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "scripts": {
+    "build": "node -e \"throw new Error('NOT_IMPLEMENTED: packages/ui build belongs to TF-06')\"",
+    "lint": "node -e \"throw new Error('NOT_IMPLEMENTED: packages/ui lint belongs to TF-01/TF-06')\"",
+    "test": "node -e \"throw new Error('NOT_IMPLEMENTED: packages/ui tests belong to TF-06')\"",
+    "typecheck": "node -e \"throw new Error('NOT_IMPLEMENTED: packages/ui typecheck belongs to TF-06')\""
+  }
+}

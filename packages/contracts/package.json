@@ -1,0 +1,40 @@
+{
+  "name": "@furniture-arrangement/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./browser": {
+      "types": "./dist/browser/index.d.ts",
+      "import": "./dist/browser/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "import": "./dist/server/index.js"
+    },
+    "./test": {
+      "types": "./dist/test/index.d.ts",
+      "import": "./dist/test/index.js"
+    }
+  },
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "lint": "tsc --project tsconfig.json --noEmit",
+    "test": "vitest run",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "openapi:generate": "node dist/test/generate-openapi.js --write",
+    "openapi:check": "node dist/test/generate-openapi.js --check",
+    "bundle:audit": "node dist/test/browser-bundle-audit.js"
+  },
+  "dependencies": {
+    "@sinclair/typebox": "0.34.52"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.3",
+    "esbuild": "0.28.2",
+    "vitest": "4.1.10"
+  }
+}

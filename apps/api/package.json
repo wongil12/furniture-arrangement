@@ -1,0 +1,29 @@
+{
+  "name": "@furniture-arrangement/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "scripts": {
+    "build": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/api build belongs to TF-03/TF-04')\"",
+    "lint": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/api lint belongs to TF-01/TF-03')\"",
+    "test": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/api tests belong to TF-03/TF-04')\"",
+    "test:db-contract": "vitest run src/db",
+    "typecheck:db-contract": "tsc --project src/db/tsconfig.json --noEmit",
+    "typecheck": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/api typecheck belongs to TF-03/TF-04')\""
+  },
+  "dependencies": {
+    "@furniture-arrangement/contracts": "workspace:*",
+    "@furniture-arrangement/domain": "workspace:*",
+    "kysely": "0.29.4",
+    "pg": "8.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.3",
+    "@types/pg": "8.21.0",
+    "testcontainers": "12.1.0",
+    "vitest": "4.1.10"
+  }
+}

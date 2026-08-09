@@ -1,0 +1,41 @@
+{
+  "taskId": "TASK-20260807-002-design-ux",
+  "status": "agent_review",
+  "verifiedAt": "2026-08-07",
+  "fileKey": "rNQLR1o4WMeVZTvb95zbTk",
+  "fileUrl": "https://www.figma.com/design/rNQLR1o4WMeVZTvb95zbTk",
+  "page": {
+    "id": "0:1",
+    "name": "MVP UX · TASK-002"
+  },
+  "frames": [
+    { "id": "8:2", "name": "00 / UX Overview", "size": "1440x900" },
+    { "id": "8:3", "name": "01 / My layouts / Wide", "size": "1440x1024" },
+    { "id": "8:4", "name": "02 / Draft editor / Wide", "size": "1440x1024" },
+    { "id": "8:5", "name": "03 / Draft editor / Compact", "size": "390x844" },
+    { "id": "8:6", "name": "04 / Post detail / Owner / Wide", "size": "1440x1200" },
+    { "id": "8:7", "name": "05 / Post detail / Visitor / Compact", "size": "390x1000" },
+    { "id": "8:8", "name": "06 / Proposal editor / Wide", "size": "1440x1024" },
+    { "id": "8:9", "name": "07 / Comparison / Wide", "size": "1440x1024" },
+    { "id": "8:10", "name": "08 / Comparison / Compact", "size": "390x1000" },
+    { "id": "8:11", "name": "09 / Safety & publish dialogs", "size": "1440x1100" },
+    { "id": "8:12", "name": "10 / State matrix", "size": "1440x1100" },
+    { "id": "8:13", "name": "11 / Accessibility annotations", "size": "1440x1000" }
+  ],
+  "verification": {
+    "frameCount": 12,
+    "missingFrames": 0,
+    "testNodes": 0,
+    "childrenPerFrame": 5,
+    "textNodeCount": 60,
+    "fontFamilies": [
+      "Noto Sans KR Regular",
+      "Noto Sans KR Medium",
+      "Noto Sans KR Bold"
+    ],
+    "frameScreenshotsReviewed": true,
+    "pageScreenshotReviewed": true,
+    "longWaitDuringResume": false
+  },
+  "approval": "not_requested"
+}

@@ -1,0 +1,14 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  esbuild: true
+  protobufjs: false
+  ssh2: false
+  cpu-features: false
+
+# Keep dependency resolution explicit at the workspace boundary. Any later
+# change that mutates pnpm-lock.yaml returns to the TF-09 single-writer flow.
+engineStrict: true
+strictPeerDependencies: true

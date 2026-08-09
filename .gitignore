@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and builds
+node_modules/
+dist/
+build/
+.next/
+coverage/
+
+# Tool caches
+.turbo/
+.cache/
+.pnpm-store/
+*.log
+
+# Local databases and uploads
+*.sqlite
+*.sqlite3
+uploads/

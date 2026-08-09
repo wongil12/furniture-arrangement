@@ -1,0 +1,20 @@
+{
+  "name": "@furniture-arrangement/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "scripts": {
+    "build": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/web build belongs to TF-05/TF-06')\"",
+    "lint": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/web lint belongs to TF-01/TF-05')\"",
+    "test": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/web tests belong to TF-05/TF-06')\"",
+    "typecheck": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/web typecheck belongs to TF-05')\""
+  },
+  "dependencies": {
+    "@furniture-arrangement/contracts": "workspace:*",
+    "@furniture-arrangement/domain": "workspace:*",
+    "@furniture-arrangement/ui": "workspace:*"
+  }
+}
