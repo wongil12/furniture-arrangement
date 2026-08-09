@@ -1,6 +1,6 @@
 # TASK-20260810-019: TF-06 Undo restoration regression
 
-- Status: ready
+- Status: done
 - Owner: Frontend Developer
 - Contributors: none
 - Reviewer: Reviewer
@@ -49,4 +49,4 @@ Restore the actually deleted furniture item when Undo is activated; never announ
 
 ## Next action
 
-- Frontend Developer implements and self-checks, then hands off to Reviewer.
+- Reviewer approved with Blocker 0 / Major 0. TASK-016 reruns the browser suite with a real restoration assertion.

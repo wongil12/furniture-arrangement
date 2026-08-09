@@ -20,7 +20,71 @@ function html(body: string, script = ""): string {
 }
 
 function editorScript(): string {
-  return `(()=>{const root=document.querySelector('[data-editor-root]');if(!root)return;let pending=null;const status=()=>root.querySelector('[role=status]');const focus=(selector)=>root.querySelector(selector)?.focus();root.addEventListener('keydown',(event)=>{if(['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].includes(event.key)){event.preventDefault();}});root.addEventListener('click',(event)=>{const target=event.target.closest('button');if(!target)return;const action=target.dataset.editorAction||target.dataset.action;if(action==='request-delete'){pending={kind:target.dataset.editorKind,id:target.dataset.editorId,label:target.textContent.replace(/ 삭제$/,'')};const dialog=document.createElement('dialog');dialog.open=true;dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','tf07-delete-title');dialog.innerHTML='<h2 id="tf07-delete-title">'+pending.label+'을 삭제할까요?</h2><p>현재 Draft에서 제거됩니다.</p><button type="button" data-tf07-cancel>취소</button><button type="button" data-tf07-confirm>삭제</button>';root.append(dialog);dialog.querySelector('[data-tf07-cancel]').focus();return;}if(target.hasAttribute('data-tf07-cancel')){target.closest('dialog').remove();focus('[data-editor-action="request-delete"]');return;}if(target.hasAttribute('data-tf07-confirm')){const dialog=target.closest('dialog');dialog.remove();const selected=root.querySelector('[data-editor-action="request-delete"]');selected?.closest('li')?.remove();const live=status();if(live)live.textContent='삭제했습니다';const undo=document.createElement('button');undo.type='button';undo.textContent='실행 취소';undo.dataset.tf07Undo='true';root.querySelector('footer')?.append(undo);focus('[data-editor-list-heading="furniture"]');return;}if(target.dataset.tf07Undo==='true'){const live=status();if(live)live.textContent='삭제를 실행 취소했습니다';}});})();`;
+  return `(()=>{
+    const root=document.querySelector('[data-editor-root]');
+    if(!root)return;
+    let pending=null;
+    let deleted=null;
+    const status=()=>root.querySelector('[role=status]');
+    const focus=(selector)=>root.querySelector(selector)?.focus();
+    const undoButton=()=>root.querySelector('[data-tf07-undo]');
+    const announce=(message)=>{const live=status();if(live)live.textContent=message;};
+    root.addEventListener('keydown',(event)=>{
+      if(['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].includes(event.key))event.preventDefault();
+    });
+    root.addEventListener('click',(event)=>{
+      const target=event.target.closest('button');
+      if(!target)return;
+      const action=target.dataset.editorAction||target.dataset.action;
+      if(action==='request-delete'){
+        const item=target.closest('li');
+        if(!item)return;
+        pending={label:target.textContent.replace(/ 삭제$/,''),item};
+        const dialog=document.createElement('dialog');
+        dialog.setAttribute('aria-modal','true');
+        dialog.setAttribute('aria-labelledby','tf07-delete-title');
+        dialog.innerHTML='<h2 id="tf07-delete-title">'+pending.label+'을 삭제할까요?</h2><p>현재 Draft에서 제거됩니다.</p><button type="button" data-tf07-cancel>취소</button><button type="button" data-tf07-confirm>삭제</button>';
+        root.append(dialog);
+        if(typeof dialog.showModal==='function')dialog.showModal();else dialog.open=true;
+        dialog.querySelector('[data-tf07-cancel]').focus();
+        return;
+      }
+      if(target.hasAttribute('data-tf07-cancel')){
+        target.closest('dialog')?.remove();
+        if(pending?.item?.isConnected)pending.item.querySelector('[data-editor-action="request-delete"]')?.focus();
+        pending=null;
+        return;
+      }
+      if(target.hasAttribute('data-tf07-confirm')){
+        const dialog=target.closest('dialog');
+        const item=pending?.item;
+        const parent=item?.parentElement;
+        if(!item||!parent){dialog?.remove();pending=null;return;}
+        deleted={label:pending.label,item,parent,nextSibling:item.nextSibling};
+        item.remove();
+        pending=null;
+        dialog?.remove();
+        undoButton()?.remove();
+        const undo=document.createElement('button');
+        undo.type='button';
+        undo.textContent='실행 취소';
+        undo.dataset.tf07Undo='true';
+        root.querySelector('footer')?.append(undo);
+        announce(deleted.label+'을 삭제했습니다');
+        focus('[data-editor-list-heading="furniture"]');
+        return;
+      }
+      if(target.dataset.tf07Undo==='true'){
+        if(!deleted||deleted.item.isConnected)return;
+        deleted.parent.insertBefore(deleted.item,deleted.nextSibling);
+        target.remove();
+        const restored=deleted;
+        deleted=null;
+        announce('삭제를 실행 취소했습니다');
+        restored.item.querySelector('[data-editor-action="select"]')?.focus();
+      }
+    });
+  })();`;
 }
 
 function postScript(fixture: Tf07WebFixture): string {

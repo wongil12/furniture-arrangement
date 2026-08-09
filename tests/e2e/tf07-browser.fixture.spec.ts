@@ -76,6 +76,7 @@ test.describe("TF-07 F1-F5 browser/API fixtures", () => {
     await expect(page.locator(":focus")).not.toHaveJSProperty("tagName", "BODY");
     await page.getByRole("button", { name: "실행 취소" }).click();
     await expect(page.getByRole("status")).toContainText("삭제를 실행 취소했습니다");
+    await expect(page.getByRole("button", { name: /책상.*밀리미터/ })).toBeVisible();
     await capture(page, testInfo, "f1-keyboard-focus-live");
   });
 
@@ -90,25 +91,9 @@ test.describe("TF-07 F1-F5 browser/API fixtures", () => {
       await expect(touchPage.getByRole("status")).toContainText("삭제했습니다");
       await touchPage.getByRole("button", { name: "실행 취소" }).tap();
       await expect(touchPage.getByRole("status")).toContainText("삭제를 실행 취소했습니다");
+      await expect(touchPage.getByRole("button", { name: /책상.*밀리미터/ })).toBeVisible();
       await capture(touchPage, testInfo, "f1-touch-390");
     } finally {
-      await touchContext.close();
-    }
-  });
-
-  test("F1 touch Undo restores the deleted furniture item", async ({ browser }, testInfo) => {
-    test.fail(true, "TF07-MAJ-UNDO-01: composed Web shell announces Undo but does not restore the deleted furniture DOM item");
-    const draftId = required("TF07_DRAFT_ID");
-    const touchContext = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
-    const touchPage = await touchContext.newPage();
-    try {
-      await touchPage.goto(`${web()}/drafts/${draftId}`);
-      await touchPage.getByRole("button", { name: "책상 삭제" }).tap();
-      await touchPage.getByRole("button", { name: "삭제", exact: true }).tap();
-      await touchPage.getByRole("button", { name: "실행 취소" }).tap();
-      await expect(touchPage.getByRole("button", { name: /책상.*밀리미터/ })).toBeVisible();
-    } finally {
-      await capture(touchPage, testInfo, "f1-touch-undo-expected-restore");
       await touchContext.close();
     }
   });

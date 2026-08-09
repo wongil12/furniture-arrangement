@@ -31,3 +31,14 @@
 - Known constraints: The F1 touch path successfully taps delete/undo and announces both outcomes, but the composed Web shell fails genuine Undo semantics: deleted furniture remains absent after Undo. The requested Chromium CDP 400% page scale returned 300%; this is recorded as skipped, never PASS. No browser-UI zoom or manual AT inspection occurred. F5 browser shell focus/live interactions passed, but this lifecycle does not expose unified TF-04 feedback/safety HTTP routes.
 - Completion condition: Web source owner restores the deleted item on Undo, then rerun the browser suite. An inspection-capable browser/AT surface records actual browser-UI 200% and 400% zoom plus the exact manual A11Y rows; a Reviewer then evaluates Blocker/Major scope.
 - Next action: Do not approve TASK-016 from the partial automated run. Use `artifacts/BROWSER_FINDINGS.md` as the remediation intake.
+
+## 2026-08-10: Frontend Developer → Reviewer
+
+- Status: Ready for review
+- Owner / next role: Frontend Developer → Reviewer
+- Related requirements/decisions: [TASK.md](TASK.md), TASK-019 `REVIEW.md`, `artifacts/TF07_EVIDENCE.md`, `artifacts/MANUAL_A11Y_MATRIX.md`, DEC-012
+- Changed files: `tests/e2e/tf07-browser.fixture.spec.ts`; TASK-016 evidence, handoff, screenshot manifest, and captures only
+- Verification: TASK-017 lifecycle Playwright suite reports 11 passed / 1 skipped. It now asserts keyboard and 390×844 `hasTouch` delete → Undo restores the furniture button. Matrix contract: 2/2 PASS; focused API fixtures: 3 files / 36 PASS; screenshot manifest: 12/12 SHA-256 PASS; scoped `git diff --check` PASS; exact task audit PASS while task/index are both `in_progress` before this handoff transition.
+- Resolved finding: `TF07-MAJ-UNDO-01` is resolved by Reviewer-approved TASK-019. TASK-016’s former expected-failure test was removed; restoration is now an ordinary required assertion in both F1 keyboard and touch flows.
+- Known constraints: No manual screen-reader, physical-device touch, or browser-UI 200%/400% inspection occurred. Chromium CDP page scale reached 200% but caps requested 400% at 300%, which remains SKIPPED/NOT PASS. F5 shell focus/live behavior and focused TF-04 services pass separately; no unified TF-04 HTTP lifecycle is claimed.
+- Completion condition: Reviewer records the automated acceptance scope and residual manual/browser-UI boundary without treating it as PASS.

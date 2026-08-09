@@ -1,7 +1,7 @@
 # TF-07 browser findings
 
 - Recorded: 2026-08-10 (Asia/Seoul)
-- Status: Open — product-source remediation required before TASK-016 review
+- Status: Resolved — TASK-019 Reviewer-approved remediation, rerun verified
 
 ## TF07-MAJ-UNDO-01 — F1 touch Undo does not restore the deleted furniture item
 
@@ -11,17 +11,17 @@
 2. In a real Playwright touch context (`hasTouch: true`, 390×844), tap `책상 삭제`, then dialog `삭제`.
 3. Tap `실행 취소`.
 
-### Actual result
+### Prior actual result
 
-The live region changes to `삭제를 실행 취소했습니다`, but the deleted furniture list/DOM item is not restored. `screenshots/f1-touch-390.png` shows the empty furniture area after Undo.
+The live region changed to `삭제를 실행 취소했습니다`, but the deleted furniture list/DOM item was not restored.
 
 ### Expected result
 
 Undo restores the item deleted by the immediately preceding delete command, keeps a keyboard-operable representation, and announces the accurate result. A status-only Undo is not restoration.
 
-### Scope and requested owner action
+### Resolution and rerun
 
-This composed Web shell/product source is outside TASK-016 ownership. The Web source owner should restore real Undo state and its source-level coverage. TASK-016 will then require a restored item in the touch assertion and rerun the lifecycle suite.
+TASK-019 changed the composed Web shell to retain and reinsert the exact deleted node, then focus its keyboard-operable button before the live announcement. Its Reviewer approved the source fix. TASK-016 replaced the `test.fail` case with ordinary required keyboard and `hasTouch` restoration assertions; the lifecycle rerun passed both and captured the restored furniture at `screenshots/f1-keyboard-focus-live.png` and `screenshots/f1-touch-390.png`.
 
 ## Evidence environment limitations
 

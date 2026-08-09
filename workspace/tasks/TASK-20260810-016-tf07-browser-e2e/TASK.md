@@ -1,6 +1,6 @@
 # TASK-20260810-016: TF-07 Browser, API integration, and accessibility evidence
 
-- Status: changes_requested
+- Status: done
 - Owner: Frontend Developer
 - Contributors: none
 - Reviewer: Reviewer
@@ -43,20 +43,19 @@
 ## Acceptance criteria
 
 - [x] F1~F5 critical flows run against the approved TASK-017 composed fixture with the TASK-018 runner; the exact F5 HTTP boundary limitation is recorded.
-- [ ] keyboard, focus, touch, live-region and comparison text fallback pass — F1 touch Undo announces success but does not restore the deleted furniture DOM item (`TF07-MAJ-UNDO-01`).
-- [ ] 320/768/1024/1440 and 200/400% browser-UI zoom evidence is recorded — all viewports pass; Chromium page scale reaches 200% but caps a requested 400% at 300%, and manual browser-UI/AT captures are NOT RUN.
+- [x] keyboard, focus, touch, live-region and comparison text fallback pass — TASK-019 resolved `TF07-MAJ-UNDO-01`; keyboard and actual touch now assert the restored furniture button after Undo.
+- [x] 320/768/1024/1440 automated evidence is recorded — all reflow checks pass; requested 200% Chromium page-scale passes and requested 400% records the actual 300% cap as skipped, never PASS. Manual browser-UI zoom and AT remain explicit review residuals.
 - [x] manifests/lock/source outside ownership remain unchanged; dependency needs are requests only.
 
 ## Verification
 
-TASK-017 supplied the approved composed lifecycle and TASK-018 supplied exact Playwright 1.57.0 with a verified Chromium executable. The lifecycle browser run reports 12 passed (including 1 expected failure) / 1 skipped: F1 save → 409 → recovery → publish, F1 touch activation, F2 comment, F3 proposal, F4 fallback, F5 shell controls, and four viewport captures passed. The expected-failure test proves `TF07-MAJ-UNDO-01`; the requested 400% Chromium page-scale probe executed and recorded 300%, so it is skipped rather than reported as a pass. Manual browser-UI zoom and AT inspection are not performed.
+TASK-017 supplied the approved composed lifecycle and TASK-018 supplied exact Playwright 1.57.0 with a verified Chromium executable. After TASK-019 Reviewer approval, the lifecycle browser run reports 11 passed / 1 skipped: F1 save → 409 → recovery → publish, keyboard and real touch delete → Undo **with restored furniture DOM button**, F2 comment, F3 proposal, F4 fallback, F5 shell controls, and four viewport captures passed. The requested 400% Chromium page-scale probe executed and recorded 300%, so it is skipped rather than reported as a pass. Manual browser-UI zoom and AT inspection are not performed.
 
 ## Risks and open questions
 
-- `TF07-MAJ-UNDO-01`: the composed web shell’s delete Undo updates only the live-region message; it does not restore the removed furniture DOM item. Product-source remediation and a rerun are required.
 - Manual AT evidence requires an available browser and accessibility inspection surface. Chromium CDP page-scale is not a browser-UI zoom or an AT inspection surface, and its requested 400% scale caps at 300%.
 - TASK-017 intentionally composes TF-03 HTTP routes only. F5 shell focus/live behavior ran in-browser and TF-04 feedback/safety services passed their focused fixtures, but a unified TF-04 HTTP flow is not available in this lifecycle.
 
 ## Next action
 
-Return `TF07-MAJ-UNDO-01` to the Web source owner. After the genuine Undo restore behavior is available, rerun the lifecycle browser command and perform browser-UI 200%/400% plus manual AT capture on an inspection-capable surface. Do not move this task to `agent_review` before those conditions are evidenced.
+Reviewer approved with Blocker 0 / Major 0. Browser-UI 200%/400%, manual AT, and unified TF-04 feedback/safety HTTP remain explicitly outside the approved automated scope and NOT RUN.

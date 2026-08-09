@@ -162,3 +162,7 @@
 - 2026-08-10: Reviewer가 TASK-018을 Blocker 0 / Major 0으로 승인했다. exact Playwright runner와 임시 Chromium 실행 가능성이 확보됐으며 TASK-016은 TASK-017 승인만 기다린다.
 - 2026-08-10: TASK-017 signal cleanup Major를 수정하고 독립 재검토 24+12 assertions를 통과해 Reviewer가 Blocker 0 / Major 0으로 승인했다. TASK-016을 `in_progress`로 재개해 실제 browser/viewport/zoom/a11y 증거 수집으로 넘긴다.
 - 2026-08-10: TASK-016 실브라우저 13건은 12 pass(Undo 회귀 expected-failure 포함), 1 skip(400% 요청이 CDP 300%로 제한) 및 스크린샷 13개 해시 증거를 남겼다. 실제 Undo DOM 미복원 `TF07-MAJ-UNDO-01`로 `changes_requested` 전환하고 TASK-019 Web source 수정에 넘겼다.
+- 2026-08-10: TASK-019는 삭제된 동일 DOM item을 Undo 시 실제 복원하고 정확한 live message와 초점을 제공하도록 수정했으며 focused keyboard/touch 2건을 추가해 `agent_review`로 이동했다. Reviewer는 기존 격리 Chromium cache로 실제 실행한다.
+- 2026-08-10: Reviewer가 TASK-019를 Blocker 0 / Major 0으로 승인했다(실제 Chromium keyboard/touch 2/2, lifecycle 12). TASK-016을 재개해 Undo 정상 assertion과 전체 브라우저 회귀를 수행한다.
+- 2026-08-10: TASK-016 재실행은 browser 11 pass/1 skip, contract 2/2, API 36/36, screenshot hash 12/12를 기록하고 Undo 복원을 정상 assertion으로 통과했다. 실제 browser-UI 400%와 manual AT는 NOT RUN 잔여 경계로 명시해 `agent_review`로 이동했다.
+- 2026-08-10: Reviewer가 TASK-016을 Blocker 0 / Major 0으로 승인했다. lifecycle 12, browser 11 pass/1 skip, API 36, screenshot hash 12/12를 독립 재현했으며 manual browser-UI zoom/AT와 unified TF-04 HTTP는 승인 밖 NOT RUN으로 보존한다. 다음은 TF-08 release readiness다.
