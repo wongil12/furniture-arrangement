@@ -10,11 +10,11 @@
 
 | 역할 | 모델 | 추론 | 주요 영역 |
 |---|---|---|---|
-| Planner | `gpt-5.6-terra` | `high` | 제품 범위, 요구사항, 태스크 관리 |
-| Designer | `gpt-5.6-sol` | `high` | UX/UI, Figma·FigJam |
-| Frontend Developer | `gpt-5.6-sol` | `high` | `apps/web`, `packages/ui` |
-| Backend Developer | `gpt-5.6-sol` | `high` | `apps/api`, `infra` |
-| Reviewer | `gpt-5.6-sol` | `xhigh` | 독립 검토와 최종 승인 |
+| Planner | `gpt-5.6-terra` | `medium` | 제품 범위, 요구사항, 태스크 관리 |
+| Designer | `gpt-5.6-terra` | `medium` | UX/UI, Figma·FigJam |
+| Frontend Developer | `gpt-5.6-terra` | `high` | `apps/web`, `packages/ui` |
+| Backend Developer | `gpt-5.6-terra` | `high` | `apps/api`, `infra` |
+| Reviewer | `gpt-5.6-terra` | `high` | 독립 검토와 최종 승인 |
 
 설정 원본은 `.codex/config.toml`과 `.codex/agents/*.toml`이다. 전역 Codex 설정은 수정하지 않는다.
 

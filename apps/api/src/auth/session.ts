@@ -19,7 +19,8 @@ export interface NewSessionRecord extends SessionRecord {}
 export interface SessionStore {
   insert(record: NewSessionRecord): Promise<void>;
   findBySessionHash(sessionHash: string): Promise<SessionRecord | null>;
-  touch(id: string, idleExpiresAtMs: number): Promise<void>;
+  confirmActive(id: string, grantVersion: number, nowMs: number, idleExpiresAtMs: number): Promise<boolean>;
+  consumeForRotation(sessionHash: string, nowMs: number): Promise<SessionRecord | null>;
   revoke(id: string, revokedAtMs: number, rotated: boolean): Promise<void>;
   revokeForUser(userId: string, revokedAtMs: number): Promise<void>;
 }
@@ -166,12 +167,16 @@ export class SessionService {
     }
 
     this.#validateCsrf(request, record);
-    if (record.idleExpiresAtMs - now <= this.#policy.touchIntervalMs) {
-      try {
-        await this.#store.touch(record.id, Math.min(now + this.#policy.idleTtlMs, record.absoluteExpiresAtMs));
-      } catch {
-        throw dependencyUnavailable("AUTH_DEPENDENCY_UNAVAILABLE");
-      }
+    const nextIdleExpiry = record.idleExpiresAtMs - now <= this.#policy.touchIntervalMs
+      ? Math.min(now + this.#policy.idleTtlMs, record.absoluteExpiresAtMs)
+      : record.idleExpiresAtMs;
+    try {
+      // This conditional write is the final authorization predicate. A revoke,
+      // rotate, expiry, or grant-version change after the initial read wins.
+      if (!await this.#store.confirmActive(record.id, grant.version, now, nextIdleExpiry)) throw authenticationRequired();
+    } catch (error) {
+      if (error instanceof ApiFault) throw error;
+      throw dependencyUnavailable("AUTH_DEPENDENCY_UNAVAILABLE");
     }
     return { userId: record.userId, sessionId: record.id, roles: Object.freeze([...grant.roles]) };
   }
@@ -180,16 +185,11 @@ export class SessionService {
     const now = this.#clock();
     let record: SessionRecord | null;
     try {
-      record = await this.#store.findBySessionHash(sha256(currentSessionToken));
+      record = await this.#store.consumeForRotation(sha256(currentSessionToken), now);
     } catch {
       throw dependencyUnavailable("AUTH_DEPENDENCY_UNAVAILABLE");
     }
-    if (!record || record.revokedAtMs !== null || record.rotatedAtMs !== null || now >= record.absoluteExpiresAtMs) throw authenticationRequired();
-    try {
-      await this.#store.revoke(record.id, now, true);
-    } catch {
-      throw dependencyUnavailable("AUTH_DEPENDENCY_UNAVAILABLE");
-    }
+    if (!record) throw authenticationRequired();
     return this.issue(record.userId);
   }
 

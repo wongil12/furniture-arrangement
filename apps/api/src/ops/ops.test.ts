@@ -1,11 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { HIGH_SEVERITY_SIGNALS, createRequestId, redactForTelemetry, safeLogEvent } from "./observability.js";
+import { HIGH_SEVERITY_SIGNALS, createRequestId, emitBestEffortTelemetry, redactForTelemetry, safeLogEvent } from "./observability.js";
 import { RETENTION_BOUNDARY, assertDestructiveCleanupDisabled } from "./retention.js";
 import { OperationsQueryService, type OperationsReadStore } from "./queries.js";
 import { toErrorEnvelope } from "./fault.js";
 import type { ReportRecord } from "../safety/store.js";
 
 describe("TF-04 observability and operations boundary", () => {
+  it("OBS-08 isolates analytics/outbox sink failure from the command outcome", async () => {
+    const delivered: unknown[] = [];
+    await expect(emitBestEffortTelemetry([
+      { async emit() { throw new Error("analytics unavailable"); } },
+      { async emit(event) { delivered.push(event); } },
+    ], { requestId: "req-obs-08", routeTemplate: "/reports/:id", operation: "UPDATE_REPORT_STATUS", status: 200, latencyMs: 4, actorType: "MODERATOR", policyVersion: 1 })).resolves.toBeUndefined();
+    expect(delivered).toHaveLength(1);
+  });
   it("OBS-01 emits an opaque correlation requestId", () => {
     const first = createRequestId();
     const second = createRequestId();

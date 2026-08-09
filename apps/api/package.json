@@ -7,8 +7,10 @@
     "node": ">=24.0.0 <25.0.0"
   },
   "scripts": {
-    "build": "pnpm run build:tf04",
+    "build": "pnpm run clean:build && pnpm run build:tf03 && pnpm run build:tf04 && pnpm run verify:build:coverage",
+    "build:tf03": "tsc --ignoreConfig --target ES2024 --lib ES2024 --module NodeNext --moduleResolution NodeNext --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --useUnknownInCatchVariables --verbatimModuleSyntax --isolatedModules --skipLibCheck false --forceConsistentCasingInFileNames --moduleDetection force --preserveConstEnums --types node --declaration --sourceMap --rootDir src/modules --outDir .tf03-dist src/modules/drafts/command.ts src/modules/drafts/cursor.ts src/modules/drafts/fault.ts src/modules/drafts/index.ts src/modules/drafts/memory-store.ts src/modules/drafts/model.ts src/modules/drafts/postgres.ts src/modules/drafts/service.ts src/modules/posts/index.ts src/modules/posts/postgres.ts src/modules/posts/service.ts src/modules/proposals/fault.ts src/modules/proposals/index.ts src/modules/proposals/postgres.ts src/modules/proposals/service.ts src/modules/comparison/index.ts src/modules/comparison/postgres.ts src/modules/comparison/preview.ts src/modules/comparison/service.ts",
     "build:tf04": "tsc --project src/ops/tsconfig.build.tf04.json",
+    "clean:build": "node -e \"const { rmSync } = require('node:fs'); for (const path of ['.tf03-dist', '.tf04-dist']) rmSync(path, { recursive: true, force: true });\"",
     "lint": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/api lint belongs to TF-01/TF-03')\"",
     "test": "pnpm run test:db-contract && pnpm run test:tf03 && pnpm run test:tf04",
     "test:db-contract": "vitest run src/db",
@@ -17,7 +19,8 @@
     "typecheck:db-contract": "tsc --project src/db/tsconfig.json --noEmit",
     "typecheck": "pnpm run typecheck:db-contract && pnpm run typecheck:tf03 && pnpm run typecheck:tf04",
     "typecheck:tf03": "tsc --project src/modules/drafts/tsconfig.tf03-test.json --noEmit",
-    "typecheck:tf04": "tsc --project src/ops/tsconfig.tf04.json --noEmit"
+    "typecheck:tf04": "tsc --project src/ops/tsconfig.tf04.json --noEmit",
+    "verify:build:coverage": "node -e \"const fs = require('node:fs'); const path = require('node:path'); const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]); const specs = [{ name: 'tf03', src: 'src/modules', dirs: ['drafts', 'posts', 'proposals', 'comparison'], out: '.tf03-dist' }, { name: 'tf04', src: 'src', dirs: ['auth', 'feedback', 'safety', 'ops'], out: '.tf04-dist' }]; for (const spec of specs) { const sources = spec.dirs.flatMap((dir) => walk(path.join(spec.src, dir))).filter((file) => file.endsWith('.ts') && !file.endsWith('.d.ts') && !file.endsWith('.test.ts')).map((file) => path.relative(spec.src, file).split(path.sep).join('/').slice(0, -3)).sort(); const emitted = walk(spec.out).filter((file) => file.endsWith('.js')).map((file) => path.relative(spec.out, file).split(path.sep).join('/').slice(0, -3)).sort(); if (JSON.stringify(sources) !== JSON.stringify(emitted)) throw new Error(spec.name + ' build source/output mismatch: sources=' + JSON.stringify(sources) + ' emitted=' + JSON.stringify(emitted)); for (const base of sources) for (const suffix of ['.js', '.js.map', '.d.ts']) if (!fs.existsSync(path.join(spec.out, base + suffix))) throw new Error(spec.name + ' missing artifact ' + base + suffix); if (walk(spec.out).some((file) => file.includes('.test.'))) throw new Error(spec.name + ' test artifact emitted'); console.log(JSON.stringify({ suite: spec.name + '-production-build-coverage', sources: sources.length, artifacts: walk(spec.out).length, status: 'PASS' })); }\""
   },
   "dependencies": {
     "@fastify/type-provider-typebox": "5.2.0",

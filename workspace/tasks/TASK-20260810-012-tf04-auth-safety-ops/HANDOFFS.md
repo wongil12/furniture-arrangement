@@ -52,3 +52,25 @@
 - Findings: production PostgreSQL safety/feedback/idempotency/ops adapter와 단일 transaction 증거 부재; idle-expired rotate 성공·revoke race authentication; invalid challenge signature의 503 오분류; SAFE-08/12/13/16·PROXY-16·OBS-08 등 catalog 과대 매핑.
 - Completion condition: `TF04-MAJ-01~04`의 재현이 모두 교정되고 exact PG18.4 consumer·transaction/fault/race와 누락 catalog 증거를 Reviewer가 독립 재실행해 Blocker 0 / Major 0을 확인한다.
 - Next action: Backend Developer remediation; Comment/Proposal quota consumer 파일 소유권이 TASK-011과 겹치면 Planner가 single writer/선행 관계를 먼저 지정한다 → Reviewer re-review.
+
+## 2026-08-10: Backend Developer remediation → Reviewer / TASK-011 owner
+
+- Status: Ready for review
+- Related requirements/decisions: `REVIEW.md` TF04-MAJ-01~04/MIN-01, DEC-004/006/007/012, TASK-015 Approved/done
+- Changed files: owned `apps/api/src/auth/`, `feedback/`, `safety/`, `ops/` and TASK-012 artifacts. No manifest/lock, migration, shared contract/domain, TASK-011 command, `docs/`, CI or Figma changes.
+- Verification: strict TypeScript PASS; build 28 modules/84 artifacts PASS; TF-04 6 files/52 tests PASS; contracts/domain/DB regression 4 files/37 tests PASS; `git diff --check` PASS. Exact commands and finding mapping are in `artifacts/TF04_VERIFICATION.md`.
+- Security/fault result: session final active predicate and idle-safe rotation are atomic; invalid challenge is 403 and typed provider outage is 503; Feedback/safety mutation, event/audit and idempotency record share one UoW with final-insert rollback; PG same-key lookup is advisory-lock serialized; exact missing catalog cases execute.
+- Contract impact: TASK-011 should inject `FeedbackCreationQuota` before its Comment/Proposal DB transaction. The adapter and exact limits/outage tests are complete, but TASK-011 consumer connection remains explicitly handed off in `artifacts/TASK011_QUOTA_HANDOFF.md`.
+- Known constraints: exact PostgreSQL 18.4 live result is **NOT RUN**, not PASS, because no local Docker/Podman/`psql` exists and TASK-012 does not own CI. `verifyTf04PostgresConsumer(pool)` fails closed on any version/role/schema/ACL mismatch. The schema-consuming acceptance checkbox remains open.
+- Completion condition: Reviewer confirms Blocker/Major 0 for implemented remediation; CI owner runs the fail-closed consumer in required PostgreSQL 18.4 before live acceptance is claimed; TASK-011 owner completes quota consumer wiring.
+- Next action: Reviewer re-review → CI owner exact PG18.4 invocation → TASK-011 quota consumer integration.
+
+## 2026-08-10: Reviewer → CI owner / TASK-011 owner / TASK-013 Reviewer
+
+- Status: Approved
+- Related requirements/decisions: `REVIEW.md`, `REVIEW_RESOLUTION.md`, DEC-012, TASK-015 done schema/grant handoff
+- Changed files: Reviewer updated TASK-012 review/status/handoff metadata only; product source, migrations, manifests/lockfile, CI, `docs`, and Figma were not changed.
+- Verification: strict TypeScript 0 diagnostics; TF-04 build 28 modules/84 artifacts; TF-04 Vitest 6 files/52 tests; contracts/domain/DB regression 4 files/37 tests; `git diff --check` all PASS. Previous TF04-MAJ-01~04 and TF04-MIN-01 are resolved.
+- Known constraints: local Docker/Podman/`psql` is absent, so exact PostgreSQL 18.4 remains NOT RUN and is not a PASS. `verifyTf04PostgresConsumer(pool)` must run in the required CI PostgreSQL job and fail on version, role, schema, or ACL mismatch. TASK-011 still owns `FeedbackCreationQuota` injection before Comment/Proposal DB transactions and its consumer no-side-effect tests.
+- Completion condition: TASK-012 is done under DEC-012. CI owner records successful exact PG18.4 consumer evidence without changing this local verdict; TASK-011 and TASK-013 independently complete their owned gates before TASK-014 begins.
+- Next action: CI owner invokes the required PG consumer; TASK-011 owner completes quota consumer wiring; Reviewer completes TASK-013 re-review.

@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
+import type { IdempotencyRecord } from "./idempotency.js";
 import type {
   AuditEvent,
   ContentPointer,
@@ -18,6 +20,7 @@ interface MemorySnapshot {
   readonly audits: Map<string, AuditEvent>;
   readonly claims: Map<string, number>;
   readonly reportEventCount: number;
+  readonly idempotency: Map<string, IdempotencyRecord<unknown>>;
 }
 
 function pointerKey(target: ContentPointer): string {
@@ -33,11 +36,14 @@ export class MemorySafetyStore implements SafetyCommandStore, SafetyTransactionR
   readonly audits = new Map<string, AuditEvent>();
   readonly challengeClaims = new Map<string, number>();
   readonly reportEvents: { readonly id: string; readonly reportId: string; readonly fromStatus: string; readonly toStatus: string; readonly revision: number; readonly resolutionNote: string | null; readonly requestId: string }[] = [];
+  readonly idempotency = new Map<string, IdempotencyRecord<unknown>>();
   failAuditInsert = false;
   failReportEventInsert = false;
+  failIdempotencyInsert = false;
   readonly #clock: () => number;
   readonly #id: () => string;
   #lock: Promise<void> = Promise.resolve();
+  readonly #transactionContext = new AsyncLocalStorage<boolean>();
 
   constructor(initial: readonly ContentTarget[] = [], clock: () => number = Date.now, id: () => string = randomUUID) {
     for (const target of initial) this.contents.set(pointerKey(target), target);
@@ -46,19 +52,31 @@ export class MemorySafetyStore implements SafetyCommandStore, SafetyTransactionR
   }
 
   async transaction<Result>(command: (store: SafetyCommandStore) => Promise<Result>): Promise<Result> {
+    if (this.#transactionContext.getStore() === true) return command(this);
     const previous = this.#lock;
     let unlock!: () => void;
     this.#lock = new Promise<void>((resolve) => { unlock = resolve; });
     await previous;
     const snapshot = this.#snapshot();
     try {
-      return await command(this);
+      return await this.#transactionContext.run(true, () => command(this));
     } catch (error) {
       this.#restore(snapshot);
       throw error;
     } finally {
       unlock();
     }
+  }
+
+  async loadIdempotency<Result>(scopeId: string, operation: string, key: string): Promise<IdempotencyRecord<Result> | null> {
+    return (this.idempotency.get(`${scopeId}\u0000${operation}\u0000${key}`) as IdempotencyRecord<Result> | undefined) ?? null;
+  }
+
+  async insertIdempotency<Result>(record: IdempotencyRecord<Result>): Promise<void> {
+    if (this.failIdempotencyInsert) throw new Error("idempotency insert failed");
+    const key = `${record.scopeId}\u0000${record.operation}\u0000${record.key}`;
+    if (this.idempotency.has(key)) throw new Error("idempotency uniqueness race");
+    this.idempotency.set(key, record as IdempotencyRecord<unknown>);
   }
 
   async loadContent(pointer: ContentPointer): Promise<ContentTarget | null> {
@@ -151,6 +169,7 @@ export class MemorySafetyStore implements SafetyCommandStore, SafetyTransactionR
     return {
       contents: new Map(this.contents), withdrawals: new Map(this.withdrawals), takedowns: new Map(this.takedowns),
       reports: new Map(this.reports), audits: new Map(this.audits), claims: new Map(this.challengeClaims), reportEventCount: this.reportEvents.length,
+      idempotency: new Map(this.idempotency),
     };
   }
 
@@ -162,6 +181,7 @@ export class MemorySafetyStore implements SafetyCommandStore, SafetyTransactionR
     restoreMap(this.reports, snapshot.reports);
     restoreMap(this.audits, snapshot.audits);
     restoreMap(this.challengeClaims, snapshot.claims);
+    restoreMap(this.idempotency, snapshot.idempotency);
     this.reportEvents.splice(snapshot.reportEventCount);
   }
 }

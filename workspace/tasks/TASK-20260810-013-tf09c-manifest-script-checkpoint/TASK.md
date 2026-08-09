@@ -1,6 +1,6 @@
 # TASK-20260810-013: TF-09-C Manifest and script checkpoint
 
-- Status: agent_review
+- Status: done
 - Owner: Backend Developer
 - Contributors: none
 - Reviewer: Reviewer
@@ -58,4 +58,4 @@ TF-03/TF-04의 exact dependency request와 TASK-008 Web package-script handoff�
 
 ## Next action
 
-Reviewer가 `artifacts/CHECKPOINT_VERIFICATION.md`의 request-only diff, clean frozen/offline 설치, 6-workspace discovery, dependency direction, 공급망 정책과 소비자 명령을 독립 재현한다. Blocker/Major 0 승인 뒤 TASK-011/012에 dependency/script checkpoint를 반환하고 TASK-014 start gate를 연다.
+Reviewer가 `TF09C-MAJ-01` 교정을 승인했다. 표준 API build는 현재 TF-03 19 sources/57 artifacts와 TF-04 28 sources/84 artifacts를 JS/map/declaration 1:1로 내고 test output 0을 확인한다. TASK-011은 dependency-consuming route/build 검증을 재개할 수 있으며, TASK-014는 별도 TASK-011 승인 전까지 차단된다.

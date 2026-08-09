@@ -12,8 +12,8 @@
 | TASK-20260807-008-web-shell-contract-client | TF-05 Web shell/contract client | done | Frontend Developer | Reviewer | Approved | TF-06 및 TF-09 checkpoint handoff 개방 |
 | TASK-20260809-009-tf09b-dependency-checkpoint | TF-09-B Dependency checkpoint | done | Backend Developer | Reviewer | Approved | TASK-007 dependency-consuming 구현 재개 |
 | TASK-20260810-010-tf10-test-catalog-clarification | TF-10 Approved test catalog clarification | done | Backend Developer | Reviewer | Approved — DEC-014 Accepted | TASK-011 start gate 개방 |
-| TASK-20260810-011-tf03-draft-publication | TF-03 Draft/publication/public reading API | ready | Backend Developer | Reviewer | Pending | Approved catalog/DEC-014 입력으로 착수 가능 |
-| TASK-20260810-012-tf04-auth-safety-ops | TF-04 Auth/safety/operations API | changes_requested | Backend Developer | Reviewer | Changes requested — Blocker 0 / Major 4 / Minor 1 | TF04-MAJ-01~04 remediation → Reviewer re-review; TASK-014 blocked |
-| TASK-20260810-013-tf09c-manifest-script-checkpoint | TF-09-C Manifest/script checkpoint | agent_review | Backend Developer | Reviewer | Request-only checkpoint ready | frozen/offline·consumer·supply-chain 독립 검토 |
+| TASK-20260810-011-tf03-draft-publication | TF-03 Draft/publication/public reading API | in_progress | Backend Developer | Reviewer | Pending | TASK-013 approved; dependency-consuming route/build 검증 재개 |
+| TASK-20260810-012-tf04-auth-safety-ops | TF-04 Auth/safety/operations API | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0; local PG18.4 NOT RUN fail-closed | CI owner runs exact PG consumer; TASK-011 quota consumer handoff; TASK-013 remains independent gate |
+| TASK-20260810-013-tf09c-manifest-script-checkpoint | TF-09-C Manifest/script checkpoint | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0, TF09C-MAJ-01 resolved | TASK-011 dependency-consuming 검증 개방; TASK-014는 TASK-011 승인 대기 |
 | TASK-20260810-014-tf06-web-editor-public-flows | TF-06 Web editor/public flows | proposed | Frontend Developer | Reviewer | Pending | TF-03/04/09-C approved handoff 뒤 착수 |
 | TASK-20260810-015-tf02b-auth-schema-grants-remediation | TF-02-B Auth schema/grants remediation | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0, TF02B-MAJ-01 resolved | TASK-012 PG acceptance start gate 개방 |

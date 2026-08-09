@@ -96,4 +96,13 @@ describe("TF-04 Feedback", () => {
     expect(store.events).toHaveLength(0);
     expect(idempotency.snapshot()).toHaveLength(0);
   });
+
+  it("IDEM-07 rolls back feedback and its event when the idempotency insert fails", async () => {
+    const store = new MemoryFeedbackStore([state()]);
+    store.failIdempotencyInsert = true;
+    await expect(new FeedbackService(store).updateStatus(command())).rejects.toThrow("idempotency insert failed");
+    expect(store.states.get("feedback-1")).toMatchObject({ receptionStatus: "OPEN", statusRevision: 0 });
+    expect(store.events).toHaveLength(0);
+    expect(store.idempotency.size).toBe(0);
+  });
 });

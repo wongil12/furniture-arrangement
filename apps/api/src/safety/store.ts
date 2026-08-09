@@ -1,4 +1,5 @@
 import type { Principal } from "../ops/index.js";
+import type { AtomicIdempotencyPersistence } from "./idempotency.js";
 
 export type ContentType = "POST" | "COMMENT" | "PROPOSAL";
 export interface ContentTarget {
@@ -66,7 +67,7 @@ export interface AuditEvent {
   readonly metadata: Readonly<Record<string, string | number | boolean | null>>;
 }
 
-export interface SafetyCommandStore {
+export interface SafetyCommandStore extends AtomicIdempotencyPersistence {
   loadContent(target: ContentPointer): Promise<ContentTarget | null>;
   findWithdrawal(target: ContentPointer): Promise<WithdrawalFact | null>;
   insertWithdrawal(input: Omit<WithdrawalFact, "id" | "occurredAtMs">): Promise<WithdrawalFact>;

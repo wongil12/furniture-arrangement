@@ -1,6 +1,6 @@
 import { ApiFault, dependencyUnavailable, notFound, requireOpsRole, requirePrincipal, type Principal } from "../ops/index.js";
 import { ChallengeVerifier } from "./challenge.js";
-import { requestHash, validateIdempotencyKey, type IdempotencyExecutor } from "./idempotency.js";
+import { requestHash, TransactionalIdempotencyExecutor, validateIdempotencyKey, type IdempotencyExecutor } from "./idempotency.js";
 import type { AnonymousMarkerProvider, ClientAddressResolver } from "./proxy.js";
 import { QuotaService } from "./quota.js";
 import type { AuditEvent, CachePurger, ContentPointer, ReportRecord, ReportStatus, SafetyCommandStore, SafetyTransactionRunner } from "./store.js";
@@ -21,7 +21,10 @@ async function purgeWithAlert(purger: CachePurger, target: ContentPointer, audit
 }
 
 export class WithdrawalService {
-  constructor(private readonly transactions: SafetyTransactionRunner, private readonly idempotency: IdempotencyExecutor, private readonly purger: CachePurger) {}
+  private readonly idempotency: IdempotencyExecutor;
+  constructor(private readonly transactions: SafetyTransactionRunner, _legacyIdempotency: IdempotencyExecutor, private readonly purger: CachePurger) {
+    this.idempotency = new TransactionalIdempotencyExecutor(transactions);
+  }
 
   async withdraw(input: { readonly principal: Principal | null; readonly target: ContentPointer; readonly reasonCode: WithdrawReason; readonly note?: string | null; readonly idempotencyKey?: string; readonly requestId: string }): Promise<CommandResult<{ readonly result: "WITHDRAWN" | "ALREADY_WITHDRAWN"; readonly target: ContentPointer }>> {
     const principal = requirePrincipal(input.principal);
@@ -66,7 +69,10 @@ export class WithdrawalService {
 }
 
 export class TakedownService {
-  constructor(private readonly transactions: SafetyTransactionRunner, private readonly idempotency: IdempotencyExecutor, private readonly purger: CachePurger) {}
+  private readonly idempotency: IdempotencyExecutor;
+  constructor(private readonly transactions: SafetyTransactionRunner, _legacyIdempotency: IdempotencyExecutor, private readonly purger: CachePurger) {
+    this.idempotency = new TransactionalIdempotencyExecutor(transactions);
+  }
 
   async takedown(input: { readonly principal: Principal | null; readonly target: ContentPointer; readonly reasonCode: string; readonly note?: string | null; readonly idempotencyKey?: string; readonly requestId: string }): Promise<CommandResult<{ readonly result: "TAKEN_DOWN" | "ALREADY_TAKEN_DOWN"; readonly auditEventId: string }>> {
     const principal = requireOpsRole(input.principal, ["MODERATOR"]); // role before target lookup
@@ -104,15 +110,16 @@ export class TakedownService {
 }
 
 export class ReportService {
+  private readonly idempotency: IdempotencyExecutor;
   constructor(
     private readonly transactions: SafetyTransactionRunner,
-    private readonly idempotency: IdempotencyExecutor,
+    _legacyIdempotency: IdempotencyExecutor,
     private readonly quota: QuotaService,
     private readonly challenges: ChallengeVerifier,
     private readonly proxy: ClientAddressResolver,
     private readonly markers: AnonymousMarkerProvider,
     private readonly clock: () => number = Date.now,
-  ) {}
+  ) { this.idempotency = new TransactionalIdempotencyExecutor(transactions, clock); }
 
   async create(input: { readonly principal: Principal | null; readonly target: ContentPointer; readonly reasonCode: string; readonly details?: string | null; readonly challengeToken?: string; readonly peerAddress: string; readonly xForwardedFor?: string; readonly idempotencyKey?: string; readonly requestId: string }): Promise<CommandResult<{ readonly reportId: string; readonly status: "OPEN"; readonly revision: 0 }>> {
     const key = validateIdempotencyKey(input.idempotencyKey);
@@ -175,7 +182,10 @@ function reportProjection(report: ReportRecord, callerId: string): { readonly id
 }
 
 export class ReportOperationsService {
-  constructor(private readonly transactions: SafetyTransactionRunner, private readonly idempotency: IdempotencyExecutor) {}
+  private readonly idempotency: IdempotencyExecutor;
+  constructor(private readonly transactions: SafetyTransactionRunner, _legacyIdempotency: IdempotencyExecutor) {
+    this.idempotency = new TransactionalIdempotencyExecutor(transactions);
+  }
 
   async updateStatus(input: { readonly principal: Principal | null; readonly reportId: string; readonly status: ReportStatus; readonly expectedRevision: number; readonly resolutionNote?: string | null; readonly linkedTakedownAuditId?: string | null; readonly idempotencyKey?: string; readonly requestId: string }): Promise<CommandResult<{ readonly result: "UPDATED" | "NO_CHANGE"; readonly report: ReturnType<typeof reportProjection>; readonly eventId: string | null }>> {
     const principal = requireOpsRole(input.principal, ["MODERATOR"]);

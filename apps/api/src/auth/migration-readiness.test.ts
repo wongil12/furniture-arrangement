@@ -14,7 +14,7 @@ describe("TF-04 approved migration consumer readiness", () => {
     });
   });
 
-  it("confirms the TASK-015 proposed migration closes the static adapter contract only", async () => {
+  it("confirms the Reviewer-approved TASK-015 migration closes the static adapter contract", async () => {
     const migrationDirectory = fileURLToPath(new URL("../../../../infra/migrations/", import.meta.url));
     const sql = await Promise.all(["0001_tf02_schema.sql", "0002_tf02_guards.sql", "0003_tf02b_auth_schema_grants.sql"].map((file) => readFile(`${migrationDirectory}${file}`, "utf8")));
     expect(inspectTf04MigrationReadiness(sql.join("\n"))).toEqual({ missingTables: [], missingApplicationUpdateGrants: [], ready: true });

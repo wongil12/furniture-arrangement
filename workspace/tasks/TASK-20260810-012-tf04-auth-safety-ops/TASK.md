@@ -1,6 +1,6 @@
 # TASK-20260810-012: TF-04 Auth, safety, and operations API
 
-- Status: changes_requested
+- Status: done
 - Owner: Backend Developer
 - Contributors: none
 - Reviewer: Reviewer
@@ -42,8 +42,8 @@
 
 ## Acceptance criteria
 
-- [ ] session, OIDC, CSRF, feedback/safety/quota/audit service/ports/security/fault behavior가 approved contracts와 DEC에 일치한다.
-- [ ] raw token/IP/secret 노출 없이 exact anon scope, hashed claim expiry, Redis/DB failure isolation과 OQ-05 cleanup-disabled 경계를 검증한다.
+- [x] session, OIDC, CSRF, feedback/safety/quota/audit service/ports/security/fault behavior가 approved contracts와 DEC에 일치한다.
+- [x] raw token/IP/secret 노출 없이 exact anon scope, hashed claim expiry, Redis/DB failure isolation과 OQ-05 cleanup-disabled 경계를 검증한다.
 - [ ] schema-consuming PostgreSQL acceptance는 TASK-015 Reviewer 승인 뒤에만 실행·PASS 주장하며, approved auth/OIDC/internal-grant tables와 Feedback/Report UPDATE grants를 소비한다.
 - [x] dependency request를 TASK-013에 넘기고, checkpoint 전 manifest/lockfile/package script를 직접 수정하지 않는다.
 - [x] TF-03 module, shared contract/domain/migration, `docs/`, CI/Figma 경계를 유지한다.
@@ -60,4 +60,4 @@ AUTH/FDBK/SAFE/PROXY/IDEM/OBS defined cases와 malformed/expired/replay/Redis/DB
 
 ## Next action
 
-Backend Developer가 `REVIEW.md`의 `TF04-MAJ-01~04`를 해소한다. exact PostgreSQL consumer/원자성 증거, session idle/revoke race 교정, challenge invalid/outage 분리, 누락 catalog 증거를 보완한 뒤 Reviewer 재검토로 반환한다. TASK-013은 leaf script request를 소비할 수 있지만 TASK-012을 approved dependency로 취급하지 않는다.
+Reviewer가 `TF04-MAJ-01~04`와 `TF04-MIN-01`이 모두 해소됐음을 확인해 DEC-012에 따라 TASK-012을 `done`으로 종결했다. exact PostgreSQL 18.4 dynamic consumer는 로컬 `NOT RUN`이며 `verifyTf04PostgresConsumer(pool)`의 required CI 실행 전 세 번째 acceptance item은 체크하지 않는다. TASK-011 owner는 `TASK011_QUOTA_HANDOFF.md`의 consumer 연결을 완료한다.

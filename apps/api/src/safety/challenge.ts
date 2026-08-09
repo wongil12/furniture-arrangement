@@ -15,6 +15,16 @@ export interface ChallengeGateway {
   verifySignature(token: string): Promise<VerifiedChallengeClaims>;
 }
 
+/** Only dependency failures may cross the gateway boundary as 503. */
+export class ChallengeProviderUnavailableError extends Error {
+  override readonly name = "ChallengeProviderUnavailableError";
+}
+
+/** Gateways may use this type for malformed, forged, or claim-invalid tokens. */
+export class InvalidChallengeError extends Error {
+  override readonly name = "InvalidChallengeError";
+}
+
 export interface ChallengePolicy {
   readonly issuers: readonly string[];
   readonly audience: string;
@@ -37,8 +47,11 @@ export class ChallengeVerifier {
     let claims: VerifiedChallengeClaims;
     try {
       claims = await this.gateway.verifySignature(token);
-    } catch {
-      throw dependencyUnavailable("SAFETY_DEPENDENCY_UNAVAILABLE");
+    } catch (error) {
+      if (error instanceof ChallengeProviderUnavailableError) throw dependencyUnavailable("SAFETY_DEPENDENCY_UNAVAILABLE");
+      // Unknown verification failures are fail-closed as invalid credentials;
+      // adapters must opt in explicitly to the provider-outage classification.
+      throw new ApiFault(403, "CHALLENGE_INVALID", "신고 확인에 실패했습니다.");
     }
     const issuer = this.policy.issuers.find((candidate) => candidate === claims.issuer);
     if (!issuer || claims.audience !== this.policy.audience || claims.action !== this.policy.action || !VALID_JTI.test(claims.jti)) {

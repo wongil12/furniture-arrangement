@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { sha256 } from "../auth/index.js";
 import type { Principal } from "../ops/index.js";
-import { ChallengeVerifier, type VerifiedChallengeClaims } from "./challenge.js";
+import { ChallengeProviderUnavailableError, ChallengeVerifier, type VerifiedChallengeClaims } from "./challenge.js";
 import { ReportOperationsService, ReportService, TakedownService, WithdrawalService } from "./commands.js";
 import { IDEMPOTENCY_MIN_TTL_MS, MemoryIdempotencyExecutor, requestHash, validateIdempotencyKey } from "./idempotency.js";
 import { MemorySafetyStore } from "./memory-store.js";
 import { AnonymousIpMarker, TrustedProxyResolver, canonicalIpBytes } from "./proxy.js";
-import { MemoryRateLimitStore, QuotaService } from "./quota.js";
+import { FeedbackCreationQuotaAdapter, MemoryRateLimitStore, QuotaService } from "./quota.js";
 import type { AuditEvent, CachePurger, ContentPointer, ContentTarget, ReportRecord } from "./store.js";
 
 const user: Principal = { userId: "author", sessionId: "session-author", roles: ["USER"] };
@@ -131,6 +131,38 @@ function challengeHarness(now: () => number, claims: () => VerifiedChallengeClai
 }
 
 describe("TF-04 safety commands", () => {
+  it("SAFE-12/16 enforces Comment 11th and Proposal 6th and isolates rate-store outage through the TASK-011 port", async () => {
+    const rateStore = new MemoryRateLimitStore();
+    const quota = new FeedbackCreationQuotaAdapter(new QuotaService(rateStore, () => 1_000));
+    for (let index = 0; index < 10; index += 1) await quota.reserve("COMMENT", "writer");
+    await expect(quota.reserve("COMMENT", "writer")).rejects.toMatchObject({ status: 429, code: "RATE_LIMITED", retryAfterSeconds: 3600 });
+    for (let index = 0; index < 5; index += 1) await quota.reserve("PROPOSAL", "proposer");
+    await expect(quota.reserve("PROPOSAL", "proposer")).rejects.toMatchObject({ status: 429, code: "RATE_LIMITED" });
+    rateStore.available = false;
+    await expect(quota.reserve("COMMENT", "other-writer")).rejects.toMatchObject({ status: 503, code: "SAFETY_DEPENDENCY_UNAVAILABLE" });
+    await expect(quota.reserve("PROPOSAL", "other-proposer")).rejects.toMatchObject({ status: 503, code: "SAFETY_DEPENDENCY_UNAVAILABLE" });
+  });
+
+  it("SAFE-13/PROXY-16 rejects anonymous report 4th across current/previous UTC marker buckets", async () => {
+    const store = new MemoryRateLimitStore();
+    let now = Date.parse("2026-08-09T23:59:58Z");
+    const quota = new QuotaService(store, () => now);
+    for (let index = 0; index < 3; index += 1) await quota.reserve("CREATE_ANON_REPORT", ["marker-day-09", "marker-day-08"]);
+    now = Date.parse("2026-08-10T00:00:01Z");
+    await expect(quota.reserve("CREATE_ANON_REPORT", ["marker-day-10", "marker-day-09"])).rejects.toMatchObject({ status: 429, code: "RATE_LIMITED" });
+  });
+
+  it("PROXY-14 maps invalid signatures to 403, only typed provider outages to 503, before quota", async () => {
+    const policy = { issuers: ["https://challenge.example"], audience: "furniture-api", action: "content_report" as const, clockSkewMs: 0 };
+    const invalid = new ChallengeVerifier({ async verifySignature() { throw new Error("invalid signature"); } }, policy);
+    let reservations = 0;
+    const service = new ReportService(new MemorySafetyStore(initialContent), new MemoryIdempotencyExecutor(), new QuotaService({ async reserve() { reservations += 1; return { allowed: true, retryAfterMs: 0 }; } }), invalid,
+      new TrustedProxyResolver({ cidrs: ["10.0.0.0/8"], forwardedHeader: "x-forwarded-for" }), new AnonymousIpMarker(new Uint8Array(32).fill(2)));
+    await expect(service.create({ principal: null, target: postPointer, reasonCode: "SPAM", challengeToken: "bad-token", peerAddress: "10.0.0.2", xForwardedFor: "192.0.2.1", idempotencyKey: "invalid-challenge", requestId: "req-invalid" })).rejects.toMatchObject({ status: 403, code: "CHALLENGE_INVALID" });
+    expect(reservations).toBe(0);
+    const unavailable = new ChallengeVerifier({ async verifySignature() { throw new ChallengeProviderUnavailableError("jwks unavailable"); } }, policy);
+    await expect(unavailable.verifyStructure("opaque-token")).rejects.toMatchObject({ status: 503, code: "SAFETY_DEPENDENCY_UNAVAILABLE" });
+  });
   it("SAFE-01~06/21~25 withdraws only by author, normalizes OTHER note, replays, and preserves independent takedown", async () => {
     sequence = 0;
     const store = new MemorySafetyStore(initialContent, () => 2_000, deterministicId);
@@ -187,6 +219,34 @@ describe("TF-04 safety commands", () => {
     await expect(new ReportOperationsService(store, new MemoryIdempotencyExecutor()).updateStatus({ principal: moderator, reportId: report.id, status: "REVIEWING", expectedRevision: 0, idempotencyKey: "report-fault-001", requestId: "req" })).rejects.toThrow("report event insert failed");
     expect(store.reports.get(report.id)).toEqual(report);
     expect(store.reportEvents).toHaveLength(0);
+  });
+
+  it("IDEM-07 rolls domain fact and audit back when the final idempotency insert fails", async () => {
+    const store = new MemorySafetyStore(initialContent);
+    store.failIdempotencyInsert = true;
+    await expect(new WithdrawalService(store, new MemoryIdempotencyExecutor(), noOpPurger).withdraw({
+      principal: user, target: postPointer, reasonCode: "PRIVACY", idempotencyKey: "withdraw-idem-fault", requestId: "req-idem-fault",
+    })).rejects.toThrow("idempotency insert failed");
+    expect(store.withdrawals.size).toBe(0);
+    expect(store.audits.size).toBe(0);
+    expect(store.idempotency.size).toBe(0);
+  });
+
+  it("SAFE-08 report target withdrawal winning after quota preflight leaves no report or audit", async () => {
+    const store = new MemorySafetyStore(initialContent, () => 1_000);
+    const racingQuota = new QuotaService({
+      async reserve() {
+        await store.insertWithdrawal({ target: postPointer, actorId: user.userId, reasonCode: "PRIVACY", reasonNote: null, requestId: "race-withdraw" });
+        return { allowed: true, retryAfterMs: 0 };
+      },
+    }, () => 1_000);
+    const service = new ReportService(store, new MemoryIdempotencyExecutor(), racingQuota,
+      challengeHarness(() => 1_000, () => ({ issuer: "https://challenge.example", audience: "furniture-api", action: "content_report", jti: "unused-challenge-01", expiresAtMs: 2_000 })),
+      new TrustedProxyResolver({ cidrs: ["10.0.0.0/8"], forwardedHeader: "x-forwarded-for" }), new AnonymousIpMarker(new Uint8Array(32).fill(1)), () => 1_000);
+    await expect(service.create({ principal: user, target: postPointer, reasonCode: "SPAM", peerAddress: "unused", idempotencyKey: "report-withdraw-race", requestId: "req-race" })).rejects.toMatchObject({ status: 404, code: "RESOURCE_NOT_FOUND" });
+    expect(store.reports.size).toBe(0);
+    expect(store.audits.size).toBe(0);
+    expect(store.idempotency.size).toBe(0);
   });
 
   it("SAFE-07/12~16/18/26 and PROXY-14~21 create authenticated/anonymous reports with exact replay-first scope and fault isolation", async () => {

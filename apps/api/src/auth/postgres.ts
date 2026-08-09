@@ -59,8 +59,36 @@ export class PostgresSessionStore implements SessionStore {
     return row ? sessionFromRow(row) : null;
   }
 
-  async touch(id: string, idleExpiresAtMs: number): Promise<void> {
-    await this.sql.query("UPDATE auth_sessions SET idle_expires_at=LEAST(to_timestamp($2/1000.0),absolute_expires_at) WHERE id=$1 AND revoked_at IS NULL AND rotated_at IS NULL", [id, idleExpiresAtMs]);
+  async confirmActive(id: string, grantVersion: number, nowMs: number, idleExpiresAtMs: number): Promise<boolean> {
+    const result = await this.sql.query(
+      `UPDATE auth_sessions
+          SET idle_expires_at=LEAST(to_timestamp($4/1000.0),absolute_expires_at)
+        WHERE id=$1 AND grant_version=$2
+          AND revoked_at IS NULL AND rotated_at IS NULL
+          AND idle_expires_at>to_timestamp($3/1000.0)
+          AND absolute_expires_at>to_timestamp($3/1000.0)`,
+      [id, grantVersion, nowMs, idleExpiresAtMs],
+    );
+    return result.rowCount === 1;
+  }
+
+  async consumeForRotation(sessionHash: string, nowMs: number): Promise<SessionRecord | null> {
+    const result = await this.sql.query<SessionRow>(
+      `UPDATE auth_sessions
+          SET rotated_at=to_timestamp($2/1000.0)
+        WHERE session_hash=$1 AND revoked_at IS NULL AND rotated_at IS NULL
+          AND idle_expires_at>to_timestamp($2/1000.0)
+          AND absolute_expires_at>to_timestamp($2/1000.0)
+      RETURNING id,session_hash,csrf_hash,user_id,grant_version,
+                extract(epoch from issued_at)*1000 AS issued_at_ms,
+                extract(epoch from idle_expires_at)*1000 AS idle_expires_at_ms,
+                extract(epoch from absolute_expires_at)*1000 AS absolute_expires_at_ms,
+                extract(epoch from revoked_at)*1000 AS revoked_at_ms,
+                NULL::bigint AS rotated_at_ms`,
+      [sessionHash, nowMs],
+    );
+    const row = result.rows[0];
+    return row ? sessionFromRow(row) : null;
   }
 
   async revoke(id: string, revokedAtMs: number, rotated: boolean): Promise<void> {

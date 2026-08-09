@@ -42,6 +42,22 @@ export class QuotaService {
   }
 }
 
+/**
+ * TASK-011 command handlers consume this narrow port before opening their DB
+ * transaction. TF-04 owns the policy/adapter; TF-03 remains the command owner.
+ */
+export interface FeedbackCreationQuota {
+  reserve(kind: "COMMENT" | "PROPOSAL", authorUserId: string): Promise<void>;
+}
+
+export class FeedbackCreationQuotaAdapter implements FeedbackCreationQuota {
+  constructor(private readonly quota: QuotaService) {}
+
+  async reserve(kind: "COMMENT" | "PROPOSAL", authorUserId: string): Promise<void> {
+    await this.quota.reserve(kind === "COMMENT" ? "CREATE_COMMENT" : "CREATE_PROPOSAL", [`user:${authorUserId}`]);
+  }
+}
+
 /** Atomic sliding-window test adapter with multi-scope aggregation for UTC key rotation. */
 export class MemoryRateLimitStore implements RateLimitStore {
   readonly #entries = new Map<string, number[]>();

@@ -33,6 +33,39 @@ export interface IdempotencyExecutor {
   run<Result>(command: IdempotencyCommand<Result>): Promise<{ readonly replay: boolean; readonly record: IdempotencyRecord<Result> }>;
 }
 
+export interface AtomicIdempotencyPersistence {
+  loadIdempotency<Result>(scopeId: string, operation: string, key: string): Promise<IdempotencyRecord<Result> | null>;
+  insertIdempotency<Result>(record: IdempotencyRecord<Result>): Promise<void>;
+}
+
+export interface AtomicTransactionRunner<Store extends AtomicIdempotencyPersistence> {
+  transaction<Result>(command: (store: Store) => Promise<Result>): Promise<Result>;
+}
+
+/** Domain/event/audit and the idempotency result share the runner's UoW. */
+export class TransactionalIdempotencyExecutor<Store extends AtomicIdempotencyPersistence> implements IdempotencyExecutor {
+  constructor(private readonly transactions: AtomicTransactionRunner<Store>, private readonly clock: () => number = Date.now) {}
+
+  async run<Result>(command: IdempotencyCommand<Result>): Promise<{ readonly replay: boolean; readonly record: IdempotencyRecord<Result> }> {
+    validateIdempotencyKey(command.key);
+    return this.transactions.transaction(async (store) => {
+      const existing = await store.loadIdempotency<Result>(command.scopeId, command.operation, command.key);
+      if (existing) {
+        if (existing.requestHash !== command.requestHash) throw new ApiFault(409, "IDEMPOTENCY_KEY_REUSED", "이미 다른 요청에 사용된 Idempotency-Key입니다.");
+        return { replay: true, record: existing };
+      }
+      const result = await command.execute();
+      const now = this.clock();
+      const record: IdempotencyRecord<Result> = Object.freeze({
+        scopeId: command.scopeId, operation: command.operation, key: command.key, requestHash: command.requestHash,
+        ...result, createdAtMs: now, expiresAtMs: now + IDEMPOTENCY_MIN_TTL_MS,
+      });
+      await store.insertIdempotency(record);
+      return { replay: false, record };
+    });
+  }
+}
+
 export function validateIdempotencyKey(key: string | undefined): string {
   if (!key || !VALID_KEY.test(key)) throw new ApiFault(400, "IDEMPOTENCY_KEY_INVALID", "Idempotency-Key를 확인해 주세요.");
   return key;

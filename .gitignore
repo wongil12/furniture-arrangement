@@ -11,6 +11,8 @@ node_modules/
 dist/
 build/
 .tf02-contract-dist/
+.tf03-dist/
+.tf04-dist/
 .next/
 coverage/
 

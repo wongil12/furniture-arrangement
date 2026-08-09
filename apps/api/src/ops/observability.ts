@@ -71,3 +71,13 @@ export const HIGH_SEVERITY_SIGNALS = Object.freeze([
   "COMPARISON_INTEGRITY_ERROR",
   "UNSUPPORTED_GEOMETRY_VERSION",
 ] as const);
+
+export interface BestEffortTelemetrySink {
+  emit(event: Readonly<Record<string, unknown>>): Promise<void>;
+}
+
+/** Analytics/outbox telemetry cannot alter an already-decided API outcome. */
+export async function emitBestEffortTelemetry(sinks: readonly BestEffortTelemetrySink[], event: SafeLogEvent): Promise<void> {
+  const safe = safeLogEvent(event);
+  await Promise.allSettled(sinks.map((sink) => sink.emit(safe)));
+}

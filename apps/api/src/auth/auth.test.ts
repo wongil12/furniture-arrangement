@@ -10,7 +10,20 @@ class MemorySessions implements SessionStore {
   available = true;
   async insert(record: NewSessionRecord): Promise<void> { this.#check(); this.rows.set(record.sessionHash, record); }
   async findBySessionHash(hash: string): Promise<SessionRecord | null> { this.#check(); return this.rows.get(hash) ?? null; }
-  async touch(id: string, idleExpiresAtMs: number): Promise<void> { this.#check(); this.#replace(id, (row) => ({ ...row, idleExpiresAtMs })); }
+  async confirmActive(id: string, grantVersion: number, now: number, idleExpiresAtMs: number): Promise<boolean> {
+    this.#check();
+    const row = [...this.rows.values()].find((candidate) => candidate.id === id);
+    if (!row || row.grantVersion !== grantVersion || row.revokedAtMs !== null || row.rotatedAtMs !== null || row.idleExpiresAtMs <= now || row.absoluteExpiresAtMs <= now) return false;
+    this.#replace(id, (current) => ({ ...current, idleExpiresAtMs }));
+    return true;
+  }
+  async consumeForRotation(hash: string, now: number): Promise<SessionRecord | null> {
+    this.#check();
+    const row = this.rows.get(hash);
+    if (!row || row.revokedAtMs !== null || row.rotatedAtMs !== null || row.idleExpiresAtMs <= now || row.absoluteExpiresAtMs <= now) return null;
+    this.rows.set(hash, { ...row, rotatedAtMs: now });
+    return row;
+  }
   async revoke(id: string, at: number, rotated: boolean): Promise<void> { this.#check(); this.#replace(id, (row) => ({ ...row, revokedAtMs: rotated ? row.revokedAtMs : at, rotatedAtMs: rotated ? at : row.rotatedAtMs })); }
   async revokeForUser(userId: string, at: number): Promise<void> { this.#check(); for (const row of this.rows.values()) if (row.userId === userId) this.rows.set(row.sessionHash, { ...row, revokedAtMs: at }); }
   #check(): void { if (!this.available) throw new Error("database unavailable"); }
@@ -20,7 +33,8 @@ class MemorySessions implements SessionStore {
 class Grants implements InternalGrantSource {
   value: InternalGrant = { version: 1, roles: ["USER"] };
   available = true;
-  async load(): Promise<InternalGrant> { if (!this.available) throw new Error("grant unavailable"); return this.value; }
+  onLoad: (() => void) | null = null;
+  async load(): Promise<InternalGrant> { if (!this.available) throw new Error("grant unavailable"); this.onLoad?.(); return this.value; }
 }
 
 const policy = { idleTtlMs: 1_000, absoluteTtlMs: 5_000, touchIntervalMs: 300, expectedOrigin: "https://app.example" };
@@ -89,6 +103,25 @@ describe("TF-04 auth/session/CSRF", () => {
     expect((await service.authenticate({ sessionToken: privileged.sessionToken, method: "GET", authenticationRequired: true }))?.roles).toEqual(["MODERATOR"]);
     await service.revokeUser("user-a");
     await expect(service.authenticate({ sessionToken: privileged.sessionToken, method: "GET", authenticationRequired: true })).rejects.toMatchObject({ status: 401 });
+  });
+
+  it("AUTH-01 rejects idle-expired rotation and a revoke that wins during grant lookup", async () => {
+    let now = 1_000;
+    const store = new MemorySessions();
+    const grants = new Grants();
+    const service = new SessionService(store, grants, policy, () => now);
+    const idleExpired = await service.issue("idle-user");
+    now += policy.idleTtlMs;
+    await expect(service.rotate(idleExpired.sessionToken)).rejects.toMatchObject({ status: 401, code: "AUTHENTICATION_REQUIRED" });
+
+    now = 5_000;
+    const raced = await service.issue("race-user");
+    grants.onLoad = () => {
+      grants.onLoad = null;
+      const row = [...store.rows.values()].find((candidate) => candidate.userId === "race-user");
+      if (row) store.rows.set(row.sessionHash, { ...row, revokedAtMs: now });
+    };
+    await expect(service.authenticate({ sessionToken: raced.sessionToken, method: "GET", authenticationRequired: true })).rejects.toMatchObject({ status: 401, code: "AUTHENTICATION_REQUIRED" });
   });
 
   it("AUTH-10/11 rejects ops before lookup and mass-assigned identity fields", () => {

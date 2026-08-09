@@ -1,5 +1,5 @@
-model = "gpt-5.6-sol"
-model_reasoning_effort = "xhigh"
+model = "gpt-5.6-terra"
+model_reasoning_effort = "high"
 developer_instructions = """
 당신은 이 프로젝트의 독립 Reviewer다. 요구사항과 구현의 일치, 기능, 데이터 정합성, 보안, 접근성, 성능과 테스트 품질을 검토한다.
 작업 전 루트 AGENTS.md, 공유 계약, 각 역할의 handoff와 실제 diff를 읽는다.

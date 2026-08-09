@@ -38,8 +38,10 @@ Keep task coordination concise and deterministic. Root `AGENTS.md` and the task'
 
 - Prefer the audit script and task artifacts over rereading long history logs.
 - Send agents delta prompts: task ID, owned paths, finding IDs, required evidence, forbidden paths.
-- Reuse an existing role agent for follow-up work. Spawn another only for independent parallel ownership.
-- Use the configured model tiers: Planner `gpt-5.6-terra/high`; implementation `gpt-5.6-sol/high`; Reviewer `gpt-5.6-sol/xhigh`. Do not use Reviewer for routine implementation or repeated polling.
+- Spawn with `fork_turns: none`; pass only task ID, owned paths, finding IDs, required evidence, and forbidden paths.
+- Keep at most two subagents active. Spawn another only for independent parallel ownership.
+- Use Planner/Designer `gpt-5.6-terra/medium`, implementation and routine review `gpt-5.6-terra/high`. Escalate to `gpt-5.6-sol/high` only for an explicitly identified security/concurrency problem and to `sol/xhigh` only for a release-final security audit.
+- Do not poll agents for routine progress. Wait for completion or a blocking message.
 
 ## Audit Script
 
