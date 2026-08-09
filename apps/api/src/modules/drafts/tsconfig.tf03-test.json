@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.tf03.json",
+  "compilerOptions": {
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["../drafts/**/*.ts", "../posts/**/*.ts", "../proposals/**/*.ts", "../comparison/**/*.ts"],
+  "exclude": []
+}

@@ -2,20 +2,20 @@
 
 ## Current phase
 
-- 상태: TASK-008 TF-05 Reviewer 승인·완료 — Blocker 0 / Major 0
-- 현재 소유자: 후속 태스크 소유자 — TF-06 및 TF-09 checkpoint 착수 가능
-- 다음 handoff: TF-05 Web foundation/auth recovery 계약을 TF-06과 TF-09 single writer가 소비
+- 상태: TASK-012 TF-04 `changes_requested`(Blocker 0 / Major 4 / Minor 1); TASK-015 `done`; TASK-013 TF-09-C `agent_review`
+- 현재 소유자: Backend Developer — TASK-012 `TF04-MAJ-01~04` remediation; Reviewer — TASK-013 manifest/script checkpoint
+- 다음 handoff: TASK-012 remediation → Reviewer re-review; TASK-013 판정 → script checkpoint 소비; TASK-014는 TASK-012 재승인 전 차단
 - 세션 재개 지점: `workspace/shared/SESSION_CONTEXT.md`
 
 ## Role status
 
 | 역할 | 상태 | 현재 작업 | 다음 담당 |
 |---|---|---|---|
-| Planner | Agent review | TASK-004 기술 기반·구현 태스크 맵 작성 완료; feasibility finding 조정, OQ-05 보존 정책 결정 필요 | Frontend Developer, Backend Developer, Reviewer |
+| Planner | Ready | TASK-010 catalog/DEC-014 승인 완료; 후속 의미 변경 시 조정 | Backend Developer, Reviewer |
 | Designer | Agent review | TASK-002 UX·접근성 문서와 Figma `00`~`11` 프레임 작성·스크린샷·구조 QA 완료 | Reviewer, Frontend Developer |
-| Frontend Developer | Ready | TASK-008 승인·완료; TF-06 및 TF-09 checkpoint handoff 개방 | Planner, Reviewer |
-| Backend Developer | Ready | TASK-007 승인·완료; TF-03/04/10 착수 handoff 가능 | Planner, Reviewer |
-| Reviewer | Review complete | TASK-008 Approved(Blocker 0 / Major 0, 기존 Major 3 resolved) | TF-06 / TF-09 owners |
+| Frontend Developer | Waiting for prerequisites | TASK-014 TF-06은 TASK-011/012/013 승인 handoff 대기 | Backend Developer, Reviewer |
+| Backend Developer | Changes requested | TASK-012 PostgreSQL/session/challenge/catalog remediation; TASK-013 TF-09-C request-only checkpoint 제출 완료 | Reviewer, Planner(TASK-011 overlap) |
+| Reviewer | In review | TASK-012 Changes requested 기록 완료; TASK-013 frozen/offline·consumer·supply-chain 독립 검토 | Backend Developer, Frontend Developer |
 
 ## Latest approval state
 
@@ -23,6 +23,36 @@
 - TASK-004: 사용자 Gmail 승인 완료, 기술 기반 문서 승격 완료
 
 ## Update log
+
+- 2026-08-10: Reviewer가 TASK-012 TF-04를 승인 contract, TASK-015 schema, 실제 source/test/artifact에 대조해 `changes_requested`로 반환했다(Blocker 0 / Major 4 / Minor 1). strict TypeScript와 24-module/72-artifact build, TF-04 5 files/41 tests, 최신 contracts/domain/DB static 4 files/37 tests, diff check, no-new-dependency/exact leaf-script request는 PASS했다. 그러나 production PostgreSQL Feedback/safety/idempotency/ops adapter와 단일 transaction·exact PG18.4 consumer 증거가 없고(`TF04-MAJ-01`), idle-expired session rotate와 revoke race authentication이 재현됐으며(`TF04-MAJ-02`), invalid challenge signature가 403 대신 503으로 분류됐고(`TF04-MAJ-03`), SAFE-08/12/13/16·PROXY-16·OBS-08 등 필수 catalog mapping에 실행 누락이 있다(`TF04-MAJ-04`). 제출 artifact의 regression 36→실제 37과 TASK-015 gate 상태도 정정이 필요하다(`TF04-MIN-01`). TASK-013은 별도 Reviewer 검토를 계속할 수 있지만 TASK-012 completion을 승인된 선행으로 소비하지 않으며 TASK-014는 차단한다. Reviewer는 제품·migration·manifest/lock·CI·`docs/`·Figma를 수정하지 않았다.
+
+- 2026-08-10: Backend Developer가 TASK-013 TF-09-C를 단일 writer로 수행해 `agent_review`로 전환했다. TASK-011 exact `fastify@5.11.3`/`@fastify/type-provider-typebox@5.2.0`과 TF-03 scripts, TASK-012 no-dependency/TF-04 scripts, TASK-008 approved TF-05 strict/harness scripts만 API/Web manifest와 pnpm lock에 통합했다. 격리 clean normal frozen/offline install, 정확히 6 workspace, dependency direction, DEC-013 allowBuilds 보존, 새 `requiresBuild` 없음, contracts/domain build, API build/typecheck 및 12 files/75 tests, Web build/typecheck 및 76 assertions가 PASS했다. pnpm이 자동 생성하려 한 `pnpm-workspace.yaml` drift는 제거해 최종 YAML은 불변이다. root/shared manifests, `.npmrc`, CI, source, migrations, contracts/domain source, `docs`, Figma는 TASK-013에서 변경하지 않았다. Reviewer 독립 검토 뒤 TASK-011/012에 checkpoint를 반환하고 TASK-014 prerequisite를 연다.
+
+- 2026-08-10: DEC-012에 따라 TASK-015의 시대에 뒤처진 `Ready for user approval`/`user_approval` 표기를 정정했다. 기존 독립 재검토에서 Blocker 0 / Major 0, `TF02B-MAJ-01` resolved가 확인됐으므로 verdict를 최종 `Approved`로 확정하고 TASK/INDEX/HANDOFF를 `done`으로 동기화했다. Gmail/사용자 회신은 추가 게이트가 아니다. TASK-012 exact PostgreSQL schema-consuming acceptance gate는 개방 상태다. Reviewer는 제품·migration·fixture·CI·`docs/`를 수정하지 않았다.
+
+- 2026-08-10: Reviewer가 TASK-015 `TF02B-MAJ-01` remediation을 독립 재검토해 Reviewer 품질 게이트를 통과시켰다(Blocker 0 / Major 0, 기존 Major 1 resolved; verdict `Ready for user approval`). Required fixture는 exact 0001/0002 → 기존 principal 1건·grant table absent precondition → 0003-only → USER/version 0/single-row backfill → `furniture_app` 신규 bootstrap/negative ACL → full replay 0을 실행한다. DB TypeScript와 static 2 files/9 tests, unchanged migration SHA `6379554f…44ce`, exact PG18.4 required→terminal fail-closed graph, diff check와 prohibited drift 0을 확인했다. Local live PG는 runtime 부재로 NOT RUN이며 실제 CI success를 대체하지 않는다. TASK-012 schema-consuming PostgreSQL acceptance start gate를 개방했지만 사용자 승인 전 TASK-015를 `approved`/`done`으로 전환하거나 `docs/`를 승격하지 않는다. Reviewer는 제품·migration·fixture·CI를 수정하지 않았다.
+
+- 2026-08-10: Backend Developer가 TASK-015 `TF02B-MAJ-01`을 교정해 `agent_review`로 반환했다. required executable은 exact migration `0001,0002,0003`을 검증하고 0001/0002 적용 → grant table 없음·기존 principal 1건 precondition → 0003만 적용 → USER/version 0/single-row backfill → 신규 principal app default bootstrap → 중복·role/version·least-privilege negative → 전체 replay 0 순서를 실행한다. static test가 이 순서와 0003 precondition을 소스에서 추적한다. DB TypeScript·Vitest 2 files/9 tests·diff check가 PASS했고 migration SHA와 exact PG18.4 required→terminal fail-closed graph는 불변이다. Docker/Podman/`psql` 부재로 live PG는 NOT RUN이며 PASS로 주장하지 않는다. TASK-012 PG gate는 Reviewer 승인 전까지 유지한다.
+
+- 2026-08-10: Backend Developer가 TASK-012 TF-04 module/security/fault 구현을 완료해 `agent_review`로 전환했다. hashed PostgreSQL session/CSRF adapter, idle/absolute TTL·rotate/logout/revoke/outage, OIDC PKCE/state/nonce/safe returnTo/internal grants, ownership/effective-public predicates, Feedback status, idempotency, trusted proxy/IP canonical+HKDF marker, anonymous challenge, quota, withdraw/report/takedown/report ops, redaction/OQ-05 cleanup-off와 raw-IP-free infra boundary를 구현했다. strict TypeScript 0 diagnostics, production-source build 24 modules/72 isolated artifacts, TF-04 Vitest 5 files/41 tests, contracts/domain/DB static regression 4 files/36 tests, diff check가 PASS했다. 신규 dependency는 없고 TASK-013에는 exact leaf script request만 전달했다. TASK-015 schema shape와 adapter static readiness는 일치하지만 `TF02B-MAJ-01` 해결/Reviewer 승인 전 exact PostgreSQL 18.4 live consumer acceptance는 계속 `NOT RUN`/gated이며 PASS로 주장하지 않는다. manifest/lock/shared contracts/domain/migration/TF-03 modules/`docs`/CI/Figma는 TASK-012에서 변경하지 않았다.
+
+- 2026-08-10: Reviewer가 TASK-015 TF-02-B를 독립 검토해 `changes_requested`로 반환했다(Blocker 0 / Major 1). 최신 0003 SHA, auth/OIDC/grant schema·constraints·indexes, narrow Feedback/Report/auth ACL, reason_note/immutability/schema_migrations 회귀, typecheck와 static 2 files/8 tests, exact PG18.4 required→terminal fail-closed graph는 확인했다. 로컬 live PG는 runtime 부재로 NOT RUN이다. 그러나 required executable이 빈 DB에 0001~0003을 모두 적용한 뒤 principal을 생성해 0003의 기존-principal backfill을 실제로 한 건도 실행하지 않으므로 `TF02B-MAJ-01`을 열었다. remediation과 Reviewer 재검토 전 TASK-012 schema-consuming PostgreSQL acceptance를 계속 차단한다. Reviewer는 migration·DB fixture·제품 service·CI·`docs/`를 수정하지 않았다.
+
+- 2026-08-10: Backend Developer가 TASK-015 TF-02-B를 구현해 `agent_review`로 전환했다. transactional `0003` migration에 hashed session/CSRF, one-time OIDC transaction, allowlisted internal role/grant-version persistence와 active/expiry index를 추가했고, `furniture_app`의 auth/OIDC/Feedback/Report 권한을 필요 컬럼으로만 제한했다. internal grant 자기 상승, content identity/reason UPDATE, restricted `reason_note`, immutable Snapshot/audit/event, `schema_migrations` 경계 회귀 fixture를 추가했다. DB TypeScript·static Vitest 2 files/8 tests·diff check는 PASS했다. Docker/Podman/`psql` 부재로 exact PG18.4 forward/replay·live ACL은 NOT RUN이며 PASS로 주장하지 않고 기존 required CI 경로를 유지했다. TASK-012 source, manifest/lockfile, shared contracts/domain, CI, `docs/`, Figma는 변경하지 않았다.
+
+- 2026-08-10: Reviewer가 TASK-010 `TF10-MAJ-01` correction을 재검토해 승인했다(Blocker 0 / Major 0, 기존 Major 1 resolved). PREAD-12는 zero domain/audit/event/idempotency write와 persisted entity timestamps, immutable Snapshot/layout payload·hash, Proposal base IDs만 byte-stable로 한정하고 per-request `meta.requestId` 및 동적 transport/response timestamp를 명시 제외한다. 17 IDs/unique 17/approved overlap 0/placeholder 0/mapped 17과 DEC-014 Accepted live keyset을 유지했다. TASK-010을 `done`, TASK-011을 `ready`로 동기화해 TF-03 start gate를 열었다. Reviewer는 제품 코드와 `docs/`를 수정하지 않았다.
+
+- 2026-08-10: Backend Developer가 TASK-010 `TF10-MAJ-01`을 교정했다. `PREAD-12` byte-stability를 persisted entity timestamps, immutable Snapshot/layout payload·hash, Proposal base IDs로 한정하고 zero-write assertion을 유지했으며 per-request `meta.requestId`와 동적 transport/response timestamp를 명시적으로 제외했다. candidate count/unique/mapped 17/17/17, approved exact overlap 0, placeholder 0을 재확인했고 TASK-010을 `agent_review`로 반환했다. 제품·`docs/`·manifest/lockfile·CI·Figma는 변경하지 않았다.
+
+- 2026-08-10: Reviewer가 TASK-010 catalog/Planner consistency/DEC-014를 독립 검토해 `changes_requested`로 반환했다(Blocker 0 / Major 1). 17 IDs의 uniqueness, approved exact overlap 0, placeholder 0, FR/NFR mapping 17과 route/order/filter/visibility/cursor/fault-only·중복 disposition은 통과했다. DEC-014는 owner Draft frozen snapshot 예외와 public 즉시 hide 계약에 맞춰 옵션 A live keyset으로 Accepted했다. 그러나 Planner가 승인 전 필수로 지정한 PREAD-12 correction이 catalog에 반영되지 않아 계약에 없는 dynamic response timestamp까지 byte-stable로 요구할 수 있으므로 `TF10-MAJ-01`을 열었다. Backend/Planner correction과 Reviewer 재검토 전 TASK-011 start gate를 유지한다. Reviewer는 제품 코드와 `docs/`를 수정하지 않았다.
+
+- 2026-08-10: Planner가 TASK-010의 다섯 consistency 질문을 승인 API/test/domain 계약과 DEC-009에 대조했다. current route scope, child tuple order/filter, immediate effective-public hide, cross-resource cursor safe 400, test-only fault injection은 확인했다. `PREAD-10`의 later-append continuation membership은 TF-03 cursor 구현에 영향을 주는 미결정 cross-role semantics라 DEC-014를 **Proposed**로 기록했다(권고 live keyset, frozen membership, repeatable snapshot 옵션). Reviewer가 TASK-010 catalog와 함께 판정하기 전 PREAD-10은 승인 ID/CI PASS/TF-03 completion evidence가 아니다. `PREAD-12` dynamic timestamp 표현은 product 결정 없이 editorial correction이 필요하다.
+
+- 2026-08-10: TF-04 착수 중 승인 TF-02 migration baseline에 auth_sessions/OIDC transaction/internal grant persistence table과 `furniture_app`의 Feedback/Report UPDATE grant 공백이 발견됐다. Planner는 TASK-015(TF-02-B)를 `infra/migrations/`와 `apps/api/src/db/` migration/DB-contract fixture의 단일 writer로 분리했다. TASK-012은 service/ports/security/fault와 SQL adapter contract는 병렬 진행하되, TASK-015 Reviewer 승인 전 schema-consuming PostgreSQL acceptance를 PASS·완료로 주장하지 않는다. 제품/SQL/manifest/lockfile/`docs/`/Figma는 이 planning 작업에서 변경하지 않았다.
+
+- 2026-08-10: Backend Developer가 TASK-010 TF-10 catalog 초안을 작성했다. 승인 문서의 미정 `PUB-*`/`TX-*` 문자열을 ID로 재사용하지 않고 `PREAD-01~12` public detail/nested list/time-order 후보와 `FAULT-01~05` publish transaction fault-point 후보를 exact input·expected result·FR/NFR mapping으로 정의했다. 기계 검사는 candidate 17/unique 17/승인 exact-ID overlap 0/placeholder candidate 0/mapped row 17로 통과했다. AUTH/SAFE/PROP/CMP 및 DRAFT-09/IDEM과의 의미 중복·이중 PASS 방지 규칙도 기록했다. `docs/`, 제품 코드, manifest/lockfile, CI, Figma는 변경하지 않았고 TASK-010은 `agent_review`로 Planner consistency 확인 대기다. Reviewer 승인 전 TASK-011은 차단한다.
+
+- 2026-08-10: Planner가 TASK-008 완료(commit `c334242`) 이후 승인된 implementation map을 실행 가능한 최소 태스크로 분해했다. TASK-010(TF-10 catalog)과 TASK-012(TF-04)는 독립 병렬 가능하며, TASK-011(TF-03)은 TASK-010 Reviewer-approved catalog 뒤에 시작한다. TASK-011/012의 exact dependency request는 TASK-013(TF-09-C) Backend single writer가 직렬 처리하고, TASK-014(TF-06)은 TASK-008·011·012·013 승인 handoff 뒤에만 시작한다. TF-09-C만 manifest/lock/package script를 소유하며 `pnpm-workspace.yaml`은 TASK-006/TF-01 foundation ownership에 남는다. 제품 코드·manifest·lockfile·`docs/`·Figma는 이 planning 작업에서 변경하지 않았다.
 
 - 2026-08-10: Reviewer가 TASK-008 `TF05-MAJ-03` R2를 독립 재검토해 승인했다(Blocker 0 / Major 0 / Minor 0, 기존 Major 3 resolved). root TypeScript 7 strict 15-file no-emit 0 diagnostics, 제출 harness 76 assertions, 별도 hostile recovery 45 assertions에서 위험 key/nested/array/accessor/symbol/nonstandard prototype/sparse-extra array, null-prototype 정상 회귀, remove-before-validation one-time consume, uncaught 0과 prototype pollution 0을 확인했다. browser bundle 262 inputs/forbidden 0, contracts 5/5, domain 23/23, contracts browser audit와 manifest/lock/shared contracts/domain/Figma drift 0도 통과했다. TASK-008을 `done`으로 동기화하고 TF-06/TF-09 handoff를 개방했다. Reviewer는 제품 코드를 수정하지 않았다.
 

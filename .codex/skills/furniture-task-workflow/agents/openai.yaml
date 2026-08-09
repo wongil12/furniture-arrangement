@@ -1,0 +1,4 @@
+interface:
+  display_name: "Furniture Task Workflow"
+  short_description: "태스크 게이트·handoff·검증 상태를 일관되게 관리"
+  default_prompt: "Use $furniture-task-workflow to advance the next repository task through implementation, review, and handoff."

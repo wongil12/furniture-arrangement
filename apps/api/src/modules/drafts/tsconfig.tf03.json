@@ -1,0 +1,9 @@
+{
+  "extends": "../../../../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": ["../drafts/**/*.ts", "../posts/**/*.ts", "../proposals/**/*.ts", "../comparison/**/*.ts"],
+  "exclude": ["**/*.test.ts"]
+}

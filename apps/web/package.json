@@ -7,10 +7,13 @@
     "node": ">=24.0.0 <25.0.0"
   },
   "scripts": {
-    "build": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/web build belongs to TF-05/TF-06')\"",
-    "lint": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/web lint belongs to TF-01/TF-05')\"",
-    "test": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/web tests belong to TF-05/TF-06')\"",
-    "typecheck": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/web typecheck belongs to TF-05')\""
+    "build": "pnpm run build:tf05",
+    "build:tf05": "tsc --ignoreConfig --target ES2024 --lib ES2024,DOM,DOM.Iterable --module NodeNext --moduleResolution NodeNext --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --useUnknownInCatchVariables --verbatimModuleSyntax --isolatedModules --skipLibCheck false --forceConsistentCasingInFileNames --declaration --sourceMap --rootDir src --outDir dist src/app/index.ts src/features/auth/index.ts src/lib/api/index.ts",
+    "lint": "pnpm run typecheck:tf05",
+    "test": "pnpm run test:tf05",
+    "test:tf05": "tsc --ignoreConfig --target ES2024 --lib ES2024,DOM,DOM.Iterable --module NodeNext --moduleResolution NodeNext --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --useUnknownInCatchVariables --verbatimModuleSyntax --isolatedModules --skipLibCheck false --forceConsistentCasingInFileNames --rootDir src --outDir dist/test-tf05 src/app/foundation.ts src/app/index.ts src/app/routes.ts src/app/shell-state.ts src/features/auth/index.ts src/features/auth/recovery-store.ts src/features/auth/return-to.ts src/features/auth/state.ts src/lib/api/client.ts src/lib/api/errors.ts src/lib/api/idempotency.ts src/lib/api/index.ts src/lib/api/types.ts src/lib/api/testing/mock-fetch.ts src/lib/api/testing/verification.ts && node dist/test-tf05/lib/api/testing/verification.js",
+    "typecheck": "pnpm run typecheck:tf05",
+    "typecheck:tf05": "tsc --ignoreConfig --noEmit --target ES2024 --lib ES2024,DOM,DOM.Iterable --module NodeNext --moduleResolution NodeNext --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --useUnknownInCatchVariables --verbatimModuleSyntax --isolatedModules --skipLibCheck false --forceConsistentCasingInFileNames src/app/foundation.ts src/app/index.ts src/app/routes.ts src/app/shell-state.ts src/features/auth/index.ts src/features/auth/recovery-store.ts src/features/auth/return-to.ts src/features/auth/state.ts src/lib/api/client.ts src/lib/api/errors.ts src/lib/api/idempotency.ts src/lib/api/index.ts src/lib/api/types.ts src/lib/api/testing/mock-fetch.ts src/lib/api/testing/verification.ts"
   },
   "dependencies": {
     "@furniture-arrangement/contracts": "workspace:*",

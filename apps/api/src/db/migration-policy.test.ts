@@ -8,7 +8,7 @@ const migrationsDirectory = fileURLToPath(new URL("../../../../infra/migrations/
 describe("migration advisory/checksum/DDL policy", () => {
   it("discovers ordered transactional forward migrations with stable checksums", async () => {
     const migrations = await discoverMigrations(migrationsDirectory);
-    expect(migrations.map(({ id }) => id)).toEqual(["0001", "0002"]);
+    expect(migrations.map(({ id }) => id)).toEqual(["0001", "0002", "0003"]);
     expect(migrations.every(({ checksum, ddlTransaction }) => /^[0-9a-f]{64}$/.test(checksum) && ddlTransaction === "on")).toBe(true);
     validateAppliedMigrations(migrations, migrations.map(({ id, checksum, ddlTransaction }) => ({ id, checksum, ddlTransaction })));
   });

@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.tf04.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "sourceMap": true,
+    "outDir": "../../.tf04-dist"
+  },
+  "exclude": [
+    "../auth/**/*.test.ts",
+    "../feedback/**/*.test.ts",
+    "../safety/**/*.test.ts",
+    "../ops/**/*.test.ts"
+  ]
+}

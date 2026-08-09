@@ -1,0 +1,15 @@
+{
+  "extends": "../../../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2024"],
+    "rootDir": "..",
+    "noEmit": true,
+    "types": ["node", "vitest/globals"]
+  },
+  "include": [
+    "../auth/**/*.ts",
+    "../feedback/**/*.ts",
+    "../safety/**/*.ts",
+    "../ops/**/*.ts"
+  ]
+}

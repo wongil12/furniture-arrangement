@@ -7,16 +7,23 @@
     "node": ">=24.0.0 <25.0.0"
   },
   "scripts": {
-    "build": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/api build belongs to TF-03/TF-04')\"",
+    "build": "pnpm run build:tf04",
+    "build:tf04": "tsc --project src/ops/tsconfig.build.tf04.json",
     "lint": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/api lint belongs to TF-01/TF-03')\"",
-    "test": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/api tests belong to TF-03/TF-04')\"",
+    "test": "pnpm run test:db-contract && pnpm run test:tf03 && pnpm run test:tf04",
     "test:db-contract": "vitest run src/db",
+    "test:tf03": "vitest run src/modules/drafts src/modules/posts src/modules/proposals src/modules/comparison",
+    "test:tf04": "vitest run src/auth src/feedback src/safety src/ops",
     "typecheck:db-contract": "tsc --project src/db/tsconfig.json --noEmit",
-    "typecheck": "node -e \"throw new Error('NOT_IMPLEMENTED: apps/api typecheck belongs to TF-03/TF-04')\""
+    "typecheck": "pnpm run typecheck:db-contract && pnpm run typecheck:tf03 && pnpm run typecheck:tf04",
+    "typecheck:tf03": "tsc --project src/modules/drafts/tsconfig.tf03-test.json --noEmit",
+    "typecheck:tf04": "tsc --project src/ops/tsconfig.tf04.json --noEmit"
   },
   "dependencies": {
+    "@fastify/type-provider-typebox": "5.2.0",
     "@furniture-arrangement/contracts": "workspace:*",
     "@furniture-arrangement/domain": "workspace:*",
+    "fastify": "5.11.3",
     "kysely": "0.29.4",
     "pg": "8.23.0"
   },
