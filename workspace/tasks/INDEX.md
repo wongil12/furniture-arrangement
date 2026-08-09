@@ -17,6 +17,7 @@
 | TASK-20260810-013-tf09c-manifest-script-checkpoint | TF-09-C Manifest/script checkpoint | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0, TF09C-MAJ-01 resolved | TASK-011 dependency-consuming 검증 개방; TASK-014는 TASK-011 승인 대기 |
 | TASK-20260810-014-tf06-web-editor-public-flows | TF-06 Web editor/public flows | done | Frontend Developer | Reviewer | Approved — Blocker 0 / Major 0; TF06-MAJ-01~03 resolved; Node24 strict 0 diagnostics / harness 29 | TF-07 browser/API/AT evidence remains NOT RUN |
 | TASK-20260810-015-tf02b-auth-schema-grants-remediation | TF-02-B Auth schema/grants remediation | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0, TF02B-MAJ-01 resolved | TASK-012 PG acceptance start gate 개방 |
-| TASK-20260810-016-tf07-browser-e2e | TF-07 Browser/API/E2E accessibility evidence | in_progress | Frontend Developer | Reviewer | Pending | TASK-017/018 소비해 실제 브라우저 증거 수집 |
+| TASK-20260810-016-tf07-browser-e2e | TF-07 Browser/API/E2E accessibility evidence | changes_requested | Frontend Developer | Reviewer | Pending — TF07-MAJ-UNDO-01 | TASK-019 수정 후 browser/AT/400% 재실행 |
 | TASK-20260810-017-tf07-composed-runtime | TF-07 seedable Web/API composed runtime | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TASK-016 lifecycle 제공 완료 |
 | TASK-20260810-018-tf09d-playwright-checkpoint | TF-09D exact Playwright checkpoint | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TASK-016 runner 제공 완료 |
+| TASK-20260810-019-tf06-undo-restoration | TF-06 actual Undo DOM restoration | ready | Frontend Developer | Reviewer | Pending | TF07-MAJ-UNDO-01 수정 |

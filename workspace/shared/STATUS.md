@@ -161,3 +161,4 @@
 - 2026-08-10: TASK-017은 단일 bounded launcher, 승인 HTTP route 기반 seed, TF07 환경값 5개 전달, 종료 후 포트 해제를 검증해 `agent_review`로 이동했다. 실제 브라우저 증거는 TASK-016 범위로 유지한다.
 - 2026-08-10: Reviewer가 TASK-018을 Blocker 0 / Major 0으로 승인했다. exact Playwright runner와 임시 Chromium 실행 가능성이 확보됐으며 TASK-016은 TASK-017 승인만 기다린다.
 - 2026-08-10: TASK-017 signal cleanup Major를 수정하고 독립 재검토 24+12 assertions를 통과해 Reviewer가 Blocker 0 / Major 0으로 승인했다. TASK-016을 `in_progress`로 재개해 실제 browser/viewport/zoom/a11y 증거 수집으로 넘긴다.
+- 2026-08-10: TASK-016 실브라우저 13건은 12 pass(Undo 회귀 expected-failure 포함), 1 skip(400% 요청이 CDP 300%로 제한) 및 스크린샷 13개 해시 증거를 남겼다. 실제 Undo DOM 미복원 `TF07-MAJ-UNDO-01`로 `changes_requested` 전환하고 TASK-019 Web source 수정에 넘겼다.
