@@ -21,3 +21,4 @@
 | TASK-20260810-017-tf07-composed-runtime | TF-07 seedable Web/API composed runtime | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TASK-016 lifecycle 제공 완료 |
 | TASK-20260810-018-tf09d-playwright-checkpoint | TF-09D exact Playwright checkpoint | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TASK-016 runner 제공 완료 |
 | TASK-20260810-019-tf06-undo-restoration | TF-06 actual Undo DOM restoration | done | Frontend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TASK-016 재실행 가능 |
+| TASK-20260810-020-tf08-topology-decision | TF-08 production topology decision | in_progress | Planner | Reviewer | Pending | Backend feasibility 진행 |

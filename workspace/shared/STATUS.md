@@ -166,3 +166,5 @@
 - 2026-08-10: Reviewer가 TASK-019를 Blocker 0 / Major 0으로 승인했다(실제 Chromium keyboard/touch 2/2, lifecycle 12). TASK-016을 재개해 Undo 정상 assertion과 전체 브라우저 회귀를 수행한다.
 - 2026-08-10: TASK-016 재실행은 browser 11 pass/1 skip, contract 2/2, API 36/36, screenshot hash 12/12를 기록하고 Undo 복원을 정상 assertion으로 통과했다. 실제 browser-UI 400%와 manual AT는 NOT RUN 잔여 경계로 명시해 `agent_review`로 이동했다.
 - 2026-08-10: Reviewer가 TASK-016을 Blocker 0 / Major 0으로 승인했다. lifecycle 12, browser 11 pass/1 skip, API 36, screenshot hash 12/12를 독립 재현했으며 manual browser-UI zoom/AT와 unified TF-04 HTTP는 승인 밖 NOT RUN으로 보존한다. 다음은 TF-08 release readiness다.
+- 2026-08-10: TF-08을 외부 계정·비밀·배포 없이 결정 가능한 TASK-020 topology option 단계부터 시작했다. Planner가 provider/region/cost/privacy 선택지를 만들고 Backend feasibility 뒤 operational implementation을 분리한다.
+- 2026-08-10: TASK-020 Planner는 AWS Seoul 기본안과 provider-neutral fallback, 6개 사용자 선택 지점을 작성했다. 외부 변경 없이 Backend capability feasibility 검토로 넘겼다.
