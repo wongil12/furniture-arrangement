@@ -2,9 +2,9 @@
 
 ## Current phase
 
-- 상태: TASK-007 TF-02 Reviewer 승인·완료; downstream handoff 개방
-- 현재 소유자: 각 후속 태스크 소유자 — TF-03/04/05/10 착수 준비
-- 다음 handoff: Backend → TF-03/04/10, Frontend → TASK-008/TF-05; workflow는 TF-01 foundation 소유
+- 상태: TASK-008 TF-05 Reviewer 승인·완료 — Blocker 0 / Major 0
+- 현재 소유자: 후속 태스크 소유자 — TF-06 및 TF-09 checkpoint 착수 가능
+- 다음 handoff: TF-05 Web foundation/auth recovery 계약을 TF-06과 TF-09 single writer가 소비
 - 세션 재개 지점: `workspace/shared/SESSION_CONTEXT.md`
 
 ## Role status
@@ -13,9 +13,9 @@
 |---|---|---|---|
 | Planner | Agent review | TASK-004 기술 기반·구현 태스크 맵 작성 완료; feasibility finding 조정, OQ-05 보존 정책 결정 필요 | Frontend Developer, Backend Developer, Reviewer |
 | Designer | Agent review | TASK-002 UX·접근성 문서와 Figma `00`~`11` 프레임 작성·스크린샷·구조 QA 완료 | Reviewer, Frontend Developer |
-| Frontend Developer | Ready | TASK-007 prerequisite 완료; TASK-008/TF-05 착수 handoff 가능 | Planner, Reviewer |
+| Frontend Developer | Ready | TASK-008 승인·완료; TF-06 및 TF-09 checkpoint handoff 개방 | Planner, Reviewer |
 | Backend Developer | Ready | TASK-007 승인·완료; TF-03/04/10 착수 handoff 가능 | Planner, Reviewer |
-| Reviewer | Review complete | TASK-007 Approved(Blocker 0 / Major 0); workflow ownership TF-01 반환 확인 | Downstream task owners |
+| Reviewer | Review complete | TASK-008 Approved(Blocker 0 / Major 0, 기존 Major 3 resolved) | TF-06 / TF-09 owners |
 
 ## Latest approval state
 
@@ -23,6 +23,24 @@
 - TASK-004: 사용자 Gmail 승인 완료, 기술 기반 문서 승격 완료
 
 ## Update log
+
+- 2026-08-10: Reviewer가 TASK-008 `TF05-MAJ-03` R2를 독립 재검토해 승인했다(Blocker 0 / Major 0 / Minor 0, 기존 Major 3 resolved). root TypeScript 7 strict 15-file no-emit 0 diagnostics, 제출 harness 76 assertions, 별도 hostile recovery 45 assertions에서 위험 key/nested/array/accessor/symbol/nonstandard prototype/sparse-extra array, null-prototype 정상 회귀, remove-before-validation one-time consume, uncaught 0과 prototype pollution 0을 확인했다. browser bundle 262 inputs/forbidden 0, contracts 5/5, domain 23/23, contracts browser audit와 manifest/lock/shared contracts/domain/Figma drift 0도 통과했다. TASK-008을 `done`으로 동기화하고 TF-06/TF-09 handoff를 개방했다. Reviewer는 제품 코드를 수정하지 않았다.
+
+- 2026-08-10: Frontend Developer가 TASK-008 `TF05-MAJ-03`을 해결해 `agent_review`로 전환했다. JSON clone은 own enumerable data descriptor만 읽고 null-prototype output에 non-writable property를 정의한 뒤 recursive freeze한다. dangerous `__proto__`/`constructor`/`prototype`과 getter 계열 key, accessor, symbol, 비표준 prototype, sparse/extra array를 모든 깊이에서 거절하며 consume 최외곽도 remove 뒤 typed `invalid`로 수렴한다. harness 76 assertions에서 악성 7종 각각 one-time removal, uncaught 0, prototype pollution 0, null-prototype/정상 입력 회귀를 확인했다. root strict, 3-entry browser 262 inputs/284,694 bytes, contracts 5/5, domain 23/23이 PASS했고 manifest/lock/shared contracts/domain/Figma는 변경하지 않았다.
+
+- 2026-08-10: Frontend Developer가 TASK-008 `TF05-MAJ-03` remediation을 착수했다. recovery JSON의 dangerous own key, accessor·비정상 prototype, nested/array corruption을 own-property-safe recursive clone/freeze와 typed fail-closed consume 경계로 보완한다. manifest/lockfile/shared contracts/domain/Figma는 변경하지 않는다.
+
+- 2026-08-10: Reviewer가 TASK-008 remediation을 독립 재검토해 최초 `TF05-MAJ-01~02` 해결을 확인했지만 `TF05-MAJ-03`을 새로 열어 `changes_requested`로 반환했다(Blocker 0 / Major 1 open). root TypeScript 7 strict 15-file no-emit은 0 diagnostics, harness 55 assertions, 262-input browser-only boundary와 manifest/lock/shared contracts/domain/Figma 무변경은 통과했다. 그러나 유효 JSON recovery input에 own `__proto__` key를 둔 corruption fixture에서 `consume()`이 레코드를 삭제한 뒤 typed `invalid` 대신 uncaught `TypeError`를 던져 callback recovery fail-closed 계약을 위반했다. Frontend 보완과 Reviewer 재검토 전 TF-06/TF-09 handoff를 계속 차단한다. Reviewer는 제품 코드를 수정하지 않았다.
+
+- 2026-08-10: Frontend Developer가 TASK-008 `TF05-MAJ-01~02` remediation을 완료해 `agent_review`로 전환했다. 최초 23개 `exactOptionalPropertyTypes` 진단을 조건부 property 생략과 정확한 RequestInit/observer typing으로 해소했고, 15-file root strict no-emit이 PASS했다. same-window sessionStorage recovery는 10분 TTL·256 KiB 상한·opaque handle·safe route/8-action allowlist·remove-before-parse one-time consume를 적용했다. 성공 `AUTHENTICATED` route/action/input 복원과 replay/expiry/corruption/unknown action/oversize/다른 tab/새 session을 포함한 55 assertions, 3-entry browser boundary 262 inputs/282,380 bytes, contracts 5/5, domain 23/23이 PASS했다. manifest/lockfile/shared contracts/domain/Figma는 변경하지 않았고 Reviewer 재검토 전 TF-06/TF-09 차단을 유지한다.
+
+- 2026-08-10: Frontend Developer가 TASK-008 `TF05-MAJ-01~02` remediation을 착수했다. root TypeScript 7의 `exactOptionalPropertyTypes` 포함 전체 strict 설정을 그대로 적용하고, 로그인 navigation을 건너는 route/action/input 복구를 session-scoped·TTL-bounded·one-time consume 경계로 보완한다. manifest/lockfile/shared contracts/domain/Figma는 변경하지 않는다.
+
+- 2026-08-10: Reviewer가 TASK-008 TF-05를 독립 검토해 `changes_requested`로 반환했다(Blocker 0 / Major 2 / Minor 0). root `exactOptionalPropertyTypes` 포함 strict TypeScript no-emit에서 TF-05 source 다수가 실패해 verification의 strict PASS 주장과 불일치했고(`TF05-MAJ-01`), 메모리 recovery가 `/auth/login` navigation을 건널 수 없으며 `AUTHENTICATED`가 recovery를 버려 성공 로그인 뒤 route/action/input 복귀가 구현·검증되지 않았다(`TF05-MAJ-02`). 38-assertion harness, browser-only import boundary, contracts 5/5, domain 23/23, manifest/lock/shared contracts/domain/Figma 무변경은 확인했다. Frontend remediation과 Reviewer 재검토 전 TF-06/TF-09 handoff를 차단한다. Reviewer는 제품 코드를 수정하지 않았다.
+
+- 2026-08-10: Frontend Developer가 TASK-008 TF-05 구현과 로컬 검증을 완료해 `agent_review`로 전환했다. browser-safe runtime decoding, typed client, safe error/observability, auth/session/returnTo recovery, immutable idempotency intent와 mock harness를 구현했다. Node 24 strict typecheck, 38 assertions, browser bundle boundary, contracts 5/5와 domain 23/23이 PASS했다. manifest/lockfile/shared contracts/domain/Figma는 변경하지 않았고 Reviewer 독립 검토 뒤 TF-06 및 TF-09 checkpoint로 handoff한다.
+
+- 2026-08-10: Frontend Developer가 TASK-007 `done`과 TASK-002 승인 UX/Figma handoff를 확인하고 TASK-008 TF-05를 `in_progress`로 착수했다. 소유 범위는 `apps/web/src/app/`, `apps/web/src/lib/api/`, `apps/web/src/features/auth/`, TASK-008 폴더이며 manifest/lockfile/shared contracts/domain/Figma는 변경하지 않는다.
 
 - 2026-08-10: Reviewer가 TASK-007 `TF02-MAJ-01~03` remediation을 재검토해 승인했다(Blocker 0 / Major 0 / Minor 0). domain 23/23, contracts 5/5, DB static 6/6, typecheck/build, integration compile, OpenAPI diff와 browser bundle을 독립 재실행했고 10,000 accept·10,001/15,000 reject를 build 산출물에서 확인했다. 통합 resolver는 Compose의 exact `postgres:18.4-bookworm@sha256:882236b8…fa382`를 반환한다. 로컬 dynamic PostgreSQL은 runtime 부재로 `NOT RUN`이지만 bounded TF-02 job이 기존 terminal `TF-01 required gate`의 필수 success dependency라서 fail-closed 승인 경계를 충족한다. TASK-007을 `approved`를 거쳐 `done`으로 동기화하고 TF-03/04/05/10 handoff를 열었다. `.github/workflows/ci-foundation.yml` 임시 소유권은 TASK-006/TF-01 foundation owner에게 반환됐다. Reviewer는 제품 코드·SQL·workflow·manifest/lockfile·승인 docs를 수정하지 않았다.
 
