@@ -1,6 +1,6 @@
 # TASK-20260810-022: TF-08 data recovery and migration evidence
 
-- Status: ready
+- Status: done
 - Owner: Backend Developer
 - Contributors: none
 - Reviewer: Reviewer
@@ -31,6 +31,20 @@ Create non-live, reproducible data recovery and migration evidence templates for
 - Artifacts distinguish templates from executed cloud evidence.
 - No live cloud mutation is attempted.
 
+## Completion record
+
+- [x] Add a read-only verifier for the bounded API-pool/admin/migration reserve equation.
+- [x] Add an explicitly non-executed evidence template that is rejected by normal verification.
+- [x] Require measured isolated-restore RPO/RTO, relation checksums, a distinct migration identity, advisory-lock result, source-ledger checksums, compatibility, and rollback evidence before a normal verification can pass.
+- [x] Add deterministic synthetic-only verifier tests; no cloud, database, backup, restore, shell, or network call is made.
+
+## Verification
+
+- `node scripts/verify-migration-recovery.mjs --evidence infra/production/database/recovery-migration-evidence.template.json --check-template` — PASS; normal verification rejects this template by design.
+- `node --test tests/performance/backup-recovery-verifier.test.mjs` — PASS (3/3); includes fail-closed missing-RPO, pool, identity, and checksum cases.
+- `git diff --check` — PASS.
+- See `artifacts/VERIFICATION.md` for commands, exact local runtime, and NOT RUN boundary.
+
 ## Next action
 
-- Backend Developer implements deterministic recovery/migration evidence scaffolding for Reviewer review.
+- Reviewer independently evaluates the deterministic evidence boundary. Actual provider restore/migration evidence remains blocked pending operational inputs and authorization.

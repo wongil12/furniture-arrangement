@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "tf08-recovery-migration-evidence/v1",
+  "evidenceState": "TEMPLATE",
+  "pool": {
+    "dbMaxConnections": 100,
+    "apiReplicaCount": 2,
+    "apiPoolMaxConnections": 30,
+    "adminReserveConnections": 5,
+    "migrationReserveConnections": 10,
+    "configuredAllocatedConnections": 75,
+    "minimumUnallocatedConnections": 25
+  },
+  "execution": {
+    "targetClassification": "UNBOUND_TEMPLATE",
+    "dataClassification": "UNBOUND_TEMPLATE",
+    "operatorRunReference": null,
+    "measuredAtUtc": null
+  },
+  "pitrRestore": {
+    "sourceDataCutoffUtc": null,
+    "restoredPointUtc": null,
+    "restoreStartedUtc": null,
+    "restoreReadyUtc": null,
+    "measuredRpoSeconds": null,
+    "measuredRtoSeconds": null,
+    "restoredRelationChecksums": []
+  },
+  "migration": {
+    "apiRuntimeRole": "furniture_app",
+    "migrationRole": "furniture_migrator",
+    "advisoryLock": {
+      "mechanism": "pg_advisory_lock",
+      "namespace": "furniture-arrangement:migrations:v1",
+      "acquired": null,
+      "released": null
+    },
+    "migrationLedger": [],
+    "compatibility": {
+      "oldApiReadsP0V1": null,
+      "newApiReadsLegacyP0V1": null,
+      "apiRollbackDrillPassed": null,
+      "immutableSnapshotAndAuditPreserved": null,
+      "contractDeferredUntilOldApiDrained": null
+    },
+    "rollback": {
+      "destructiveDownMigrationExecuted": null,
+      "protectedRelationsPreserved": null
+    }
+  }
+}

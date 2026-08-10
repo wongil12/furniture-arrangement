@@ -1,0 +1,130 @@
+[
+  {
+    "id": "accepts-generated-ipv4-from-private-alb",
+    "policyVersion": "tf08-cloudfront-viewer-address-v1",
+    "canonicalHeaderProvenance": "cloudfront-generated-after-viewer-removal",
+    "peer": {
+      "kind": "private-alb",
+      "authenticatedVia": "cloudfront-vpc-origin-service-managed-security-group"
+    },
+    "headers": [
+      ["CloudFront-Viewer-Address", "198.51.100.24:44321"]
+    ],
+    "expected": "accept"
+  },
+  {
+    "id": "accepts-generated-ipv6-from-private-alb",
+    "policyVersion": "tf08-cloudfront-viewer-address-v1",
+    "canonicalHeaderProvenance": "cloudfront-generated-after-viewer-removal",
+    "peer": {
+      "kind": "private-alb",
+      "authenticatedVia": "cloudfront-vpc-origin-service-managed-security-group"
+    },
+    "headers": [
+      ["CloudFront-Viewer-Address", "2001:db8:9::24:44321"]
+    ],
+    "expected": "accept"
+  },
+  {
+    "id": "rejects-client-xff-spoof-at-origin",
+    "policyVersion": "tf08-cloudfront-viewer-address-v1",
+    "peer": {
+      "kind": "private-alb",
+      "authenticatedVia": "cloudfront-vpc-origin-service-managed-security-group"
+    },
+    "headers": [
+      ["CloudFront-Viewer-Address", "198.51.100.24:44321"],
+      ["X-Forwarded-For", "203.0.113.99"]
+    ],
+    "expected": "reject"
+  },
+  {
+    "id": "rejects-viewer-supplied-canonical-header-spoof-at-origin",
+    "policyVersion": "tf08-cloudfront-viewer-address-v1",
+    "canonicalHeaderProvenance": "viewer-supplied",
+    "viewerHeaders": [
+      ["CloudFront-Viewer-Address", "203.0.113.99:49152"]
+    ],
+    "peer": {
+      "kind": "private-alb",
+      "authenticatedVia": "cloudfront-vpc-origin-service-managed-security-group"
+    },
+    "headers": [
+      ["CloudFront-Viewer-Address", "203.0.113.99:49152"]
+    ],
+    "expected": "reject"
+  },
+  {
+    "id": "rejects-forwarded-and-x-real-ip-at-origin",
+    "policyVersion": "tf08-cloudfront-viewer-address-v1",
+    "peer": {
+      "kind": "private-alb",
+      "authenticatedVia": "cloudfront-vpc-origin-service-managed-security-group"
+    },
+    "headers": [
+      ["CloudFront-Viewer-Address", "198.51.100.24:44321"],
+      ["Forwarded", "for=203.0.113.99"],
+      ["X-Real-IP", "203.0.113.99"]
+    ],
+    "expected": "reject"
+  },
+  {
+    "id": "rejects-missing-generated-address",
+    "policyVersion": "tf08-cloudfront-viewer-address-v1",
+    "peer": {
+      "kind": "private-alb",
+      "authenticatedVia": "cloudfront-vpc-origin-service-managed-security-group"
+    },
+    "headers": [],
+    "expected": "reject"
+  },
+  {
+    "id": "rejects-duplicate-generated-address",
+    "policyVersion": "tf08-cloudfront-viewer-address-v1",
+    "peer": {
+      "kind": "private-alb",
+      "authenticatedVia": "cloudfront-vpc-origin-service-managed-security-group"
+    },
+    "headers": [
+      ["CloudFront-Viewer-Address", "198.51.100.24:44321"],
+      ["cloudfront-viewer-address", "198.51.100.25:44322"]
+    ],
+    "expected": "reject"
+  },
+  {
+    "id": "rejects-malformed-address-port",
+    "policyVersion": "tf08-cloudfront-viewer-address-v1",
+    "peer": {
+      "kind": "private-alb",
+      "authenticatedVia": "cloudfront-vpc-origin-service-managed-security-group"
+    },
+    "headers": [
+      ["CloudFront-Viewer-Address", "198.51.100.24:not-a-port"]
+    ],
+    "expected": "reject"
+  },
+  {
+    "id": "rejects-untrusted-public-peer-with-spoofed-address",
+    "policyVersion": "tf08-cloudfront-viewer-address-v1",
+    "peer": {
+      "kind": "public-internet",
+      "authenticatedVia": "none"
+    },
+    "headers": [
+      ["CloudFront-Viewer-Address", "198.51.100.24:44321"]
+    ],
+    "expected": "reject"
+  },
+  {
+    "id": "rejects-stale-policy-version",
+    "policyVersion": "tf08-cloudfront-viewer-address-v0",
+    "peer": {
+      "kind": "private-alb",
+      "authenticatedVia": "cloudfront-vpc-origin-service-managed-security-group"
+    },
+    "headers": [
+      ["CloudFront-Viewer-Address", "198.51.100.24:44321"]
+    ],
+    "expected": "reject"
+  }
+]

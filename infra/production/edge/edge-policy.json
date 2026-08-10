@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "2026-08-10",
+  "purpose": "Deployment-neutral P0 edge topology contract. This file is not an AWS deployment template and must not be supplied with account IDs, DNS names, certificates, credentials, CIDRs, or live endpoints.",
+  "sameOrigin": {
+    "publicHostnamePlaceholder": "app.example.invalid",
+    "viewerTls": "redirect-http-to-https",
+    "originTls": "https-only",
+    "apiPathPattern": "/api/*",
+    "publicApiHostname": null,
+    "corsAtEdge": "disabled",
+    "authenticatedOrSafetyResponseCaching": "disabled"
+  },
+  "origins": {
+    "staticWeb": {
+      "private": true,
+      "publicEndpoint": false
+    },
+    "api": {
+      "kind": "private-alb",
+      "private": true,
+      "publicEndpoint": false,
+      "acceptedSource": "cloudfront-vpc-origin-service-managed-security-group",
+      "targetNetwork": "private-subnets"
+    },
+    "postgresql": {
+      "private": true,
+      "publicEndpoint": false
+    },
+    "redis": {
+      "private": true,
+      "publicEndpoint": false
+    }
+  },
+  "originRequest": {
+    "forwardedHeaders": [
+      "CloudFront-Viewer-Address"
+    ],
+    "canonicalHeaderProvenance": {
+      "enforcementPoint": "edge-origin-request-policy",
+      "viewerSuppliedCanonicalHeader": "remove",
+      "generatedCanonicalHeader": "inject-overwrite",
+      "originForwarding": "generated-value-only",
+      "orderedActions": [
+        "remove-viewer-supplied-canonical-header",
+        "inject-cloudfront-generated-canonical-header",
+        "forward-generated-canonical-header-only"
+      ]
+    },
+    "forbiddenForwardedHeaders": [
+      "Forwarded",
+      "X-Forwarded-For",
+      "X-Real-IP"
+    ]
+  },
+  "p0RawIpCapableTelemetry": {
+    "cloudFrontStandardLogs": false,
+    "cloudFrontRealtimeLogs": false,
+    "wafTrafficLogs": false,
+    "wafSampling": false,
+    "albAccessLogs": false,
+    "applicationRequestLogRawIpFields": false,
+    "metricOrTraceRawIpLabels": false
+  }
+}

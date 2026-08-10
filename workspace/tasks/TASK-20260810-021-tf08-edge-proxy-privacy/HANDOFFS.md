@@ -2,7 +2,8 @@
 
 ## Backend Developer → Reviewer
 
-- Requirement: DEC-015
-- Changes and verification: pending
-- Constraints: no cloud account, secret, DNS, certificate, deployment, app, manifest/lock, CI, docs, or Figma changes
-- Completion: deterministic edge/proxy/privacy templates and checks
+- Status: Ready for review
+- Requirement: DEC-015; TASK-020 feasibility correction that `X-Forwarded-For` is client-controllable and CloudFront-generated `CloudFront-Viewer-Address` is the only canonical candidate.
+- Changes and verification: Added deployment-neutral contracts under `infra/production/edge/` and `scripts/verify-proxy-contract.mjs`. `TF08-MAJ-01` is remediated by a required edge-origin ordered boundary: remove viewer-supplied `CloudFront-Viewer-Address`, inject/overwrite the CloudFront-generated value, then forward the generated value only. The verifier passes 10 proxy fixtures (valid IPv4/IPv6 and eight unsafe cases, including a viewer-supplied same-name canonical-header spoof) and asserts 7 raw-IP-capable telemetry controls are disabled. An isolated weakened policy that changes removal to pass-through exits nonzero. Reproducible commands, output, input hashes, and non-live boundary are in `artifacts/VERIFICATION.md`; resolution detail is in `artifacts/REVIEW_RESOLUTION.md`; `git diff --check` passes.
+- Constraints: No cloud account, secret, DNS, certificate, deployment, app, manifest/lock, CI, docs, Figma, shared decision/status/index, or live provider inspection was changed. The current local execution was Node 22.22.0 only and is not a claim for the separate Node 24 production-build gate. Account-level configuration and reachability remain unproven.
+- Completion: Reviewer confirms that templates reject viewer-supplied canonical-header, forwarding-header spoof/missing/malformed/untrusted input, retain the exact edge removal/overwrite/injection boundary and same-origin private topology, and leave all listed raw-IP-capable P0 telemetry disabled. If a Blocker or Major appears, return this task as `changes_requested`; otherwise record approval under DEC-012.

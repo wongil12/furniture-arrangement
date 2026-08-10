@@ -1,6 +1,6 @@
 # TASK-20260810-021: TF-08 edge, proxy, and privacy evidence
 
-- Status: ready
+- Status: done
 - Owner: Backend Developer
 - Contributors: none
 - Reviewer: Reviewer
@@ -34,4 +34,4 @@ Create deployment-neutral, fail-closed evidence for same-origin TLS/proxy trust 
 
 ## Next action
 
-- Backend Developer implements provider-neutral verification artifacts for Reviewer review.
+- Reviewer independently rechecks the `TF08-MAJ-01` provenance remediation and records findings in `REVIEW.md`. This submission does not authorize an AWS account, DNS/certificate, credential, live deployment, or provider inspection.

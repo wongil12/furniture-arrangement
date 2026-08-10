@@ -22,5 +22,5 @@
 | TASK-20260810-018-tf09d-playwright-checkpoint | TF-09D exact Playwright checkpoint | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TASK-016 runner 제공 완료 |
 | TASK-20260810-019-tf06-undo-restoration | TF-06 actual Undo DOM restoration | done | Frontend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TASK-016 재실행 가능 |
 | TASK-20260810-020-tf08-topology-decision | TF-08 production topology decision | done | Planner | Reviewer | Approved — Blocker 0 / Major 0 | TF-08 operational evidence 착수 |
-| TASK-20260810-021-tf08-edge-proxy-privacy | TF-08 edge/proxy/privacy evidence | ready | Backend Developer | Reviewer | Pending | DEC-015 deterministic checks |
-| TASK-20260810-022-tf08-recovery-migration | TF-08 recovery/migration evidence | ready | Backend Developer | Reviewer | Pending | DEC-015 deterministic checks |
+| TASK-20260810-021-tf08-edge-proxy-privacy | TF-08 edge/proxy/privacy evidence | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TF-08 release evidence 소비 가능 |
+| TASK-20260810-022-tf08-recovery-migration | TF-08 recovery/migration evidence | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TF-08 release evidence 소비 가능 |

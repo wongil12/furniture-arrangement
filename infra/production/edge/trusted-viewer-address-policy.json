@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "2026-08-10",
+  "purpose": "Canonical anonymous-address trust boundary for P0. This is a verifier input, not application configuration or a substitute for target-peer authentication.",
+  "policyVersion": "tf08-cloudfront-viewer-address-v1",
+  "canonicalHeader": "CloudFront-Viewer-Address",
+  "acceptedValue": "exactly one address-plus-port value; split at the rightmost colon, require an IPv4 or IPv6 address before it and a decimal port from 1 through 65535",
+  "requiredOriginProvenance": "cloudfront-generated-after-viewer-removal",
+  "requiredPeer": {
+    "kind": "private-alb",
+    "authenticatedVia": "cloudfront-vpc-origin-service-managed-security-group"
+  },
+  "rejectIfPresent": [
+    "Forwarded",
+    "X-Forwarded-For",
+    "X-Real-IP"
+  ],
+  "anonymousSafetyFailure": {
+    "httpStatus": 503,
+    "condition": "missing, duplicate, malformed, stale-policy, or untrusted-peer canonical address input"
+  },
+  "canonicalization": {
+    "ignoreClientForwardingHeaders": true,
+    "normalization": "parse a CloudFront-generated canonical address only after edge removal/overwrite, peer, policy, and cardinality validation"
+  }
+}
