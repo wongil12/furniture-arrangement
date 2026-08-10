@@ -149,3 +149,14 @@
 - 권고 이유: owner Draft 목록만 DEC-009에서 명시적 frozen membership을 필요로 한다. 공개 child-list에는 같은 저장 상태를 추가하지 않고, P0의 즉시 withdrawal/takedown 404 경계와 chronological keyset pagination을 함께 지키려면 옵션 A가 가장 작고 일관된다.
 - 영향: TASK-010 `PREAD-10`, TASK-011 TF-03 cursor/repository/API tests, TASK-014/TF-07 public list 소비 검증
 - 판정: 2026-08-10 Reviewer가 옵션 A를 승인했다. 옵션 B는 public child list에 별도 membership storage/lifecycle을 도입하고, 옵션 C는 무상태 cursor·즉시 hidden·bounded transaction 경계와 충돌하므로 P0에서 채택하지 않는다. 이 결정은 continuation semantics만 확정하며 TASK-010 catalog 자체를 승인하지 않는다. `PREAD-10`은 TASK-010의 남은 finding이 해결되고 Reviewer가 catalog를 승인한 뒤에만 승인 ID·CI PASS·TASK-011 completion evidence가 된다.
+
+## DEC-015: TF-08 AWS Seoul topology and safety boundary
+
+- 날짜: 2026-08-10
+- 상태: Accepted
+- 결정: P0/공개 베타 기본 topology는 AWS `ap-northeast-2`의 private API·PostgreSQL·Redis와 하나의 same-origin hostname이다. CloudFront global 처리와 `us-east-1` CloudFront certificate/WAF control plane은 허용한다. public beta는 PostgreSQL Multi-AZ와 Redis primary/replica failover를 요구한다.
+- 결정: P0에서는 CloudFront standard log, WAF traffic log, WAF sampling 등 raw client IP를 포함할 수 있는 edge/WAF 기록을 비활성화한다. canonical client address는 client-controlled `X-Forwarded-For`가 아니라 CloudFront 생성 address header만 private origin trust boundary에서 엄격히 검증하며, 부재/오류/신뢰 경계 오류는 anonymous safety command를 503으로 fail-closed한다.
+- 결정: Redis rate reservation state의 restart/failover loss 또는 안전한 quota bound 검증 불능은 Comment/Proposal/Report 신규 명령을 503으로 fail-closed한다. 이 상태는 PostgreSQL product truth 또는 audit을 대체하지 않는다.
+- 제약: 계정 생성, secret 입력, vendor 계약, DNS/certificate 발급, live deployment는 이 결정으로 승인되지 않는다. 예산, RPO/RTO·backup retention, OQ-05 retention, domain ownership, OIDC/challenge vendor terms는 구현/출시 전 운영 입력으로 기록한다.
+- 근거: TASK-020 planner proposal 및 Backend feasibility, Reviewer Blocker 0 / Major 0.
+- 영향: TF-08 edge/proxy/privacy, recovery/migration, Redis/secrets operations, release/observability evidence.

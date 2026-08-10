@@ -1,6 +1,6 @@
 # TASK-20260810-020: TF-08 production topology decision
 
-- Status: in_progress
+- Status: done
 - Owner: Planner
 - Contributors: Backend Developer
 - Reviewer: Reviewer
@@ -53,4 +53,4 @@ Produce a decision-ready production topology recommendation and a provider-neutr
 
 ## Next action
 
-- Backend Developer performs capability-by-capability feasibility review of the AWS Seoul default and provider-neutral fallback; user direction and Reviewer decision remain required before operational implementation.
+- Reviewer approved the planning boundary with Blocker 0 / Major 0. Start non-overlapping TF-08 operational evidence tasks; no account, secret, or deployment action is authorized by this task.

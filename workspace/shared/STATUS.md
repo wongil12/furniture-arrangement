@@ -168,3 +168,6 @@
 - 2026-08-10: Reviewer가 TASK-016을 Blocker 0 / Major 0으로 승인했다. lifecycle 12, browser 11 pass/1 skip, API 36, screenshot hash 12/12를 독립 재현했으며 manual browser-UI zoom/AT와 unified TF-04 HTTP는 승인 밖 NOT RUN으로 보존한다. 다음은 TF-08 release readiness다.
 - 2026-08-10: TF-08을 외부 계정·비밀·배포 없이 결정 가능한 TASK-020 topology option 단계부터 시작했다. Planner가 provider/region/cost/privacy 선택지를 만들고 Backend feasibility 뒤 operational implementation을 분리한다.
 - 2026-08-10: TASK-020 Planner는 AWS Seoul 기본안과 provider-neutral fallback, 6개 사용자 선택 지점을 작성했다. 외부 변경 없이 Backend capability feasibility 검토로 넘겼다.
+- 2026-08-10: 사용자 진행 지시에 따라 TASK-020 기본안을 AWS Seoul로 정정했다. CloudFront global/us-east-1 제어 plane은 명시적으로 허용하고, P0 raw-IP 가능 edge/WAF 로그·sampling은 비활성화하며, Redis restart/failover state loss는 안전 명령 fail-closed 정책으로 수용한다. Reviewer가 결정 범위와 잔여 운영 선택을 검토한다.
+- 2026-08-10: Reviewer가 TASK-020 planning boundary를 Blocker 0 / Major 0으로 승인했다. AWS Seoul default, CloudFront global/us-east-1 control-plane 허용, P0 raw-IP-capable logs/sampling 비활성화, Redis state-loss fail-closed, public-beta Multi-AZ PostgreSQL/Redis failover를 TF-08 구현 전제로 삼는다. 계정·비밀·실배포는 여전히 별도 권한이 필요하다.
+- 2026-08-10: DEC-015를 기록하고 TF-08을 독립 소유 TASK-021 edge/proxy/privacy와 TASK-022 recovery/migration으로 분리했다. 둘 다 non-live 증거·fail-closed 검사만 수행하며 클라우드 mutation은 금지한다.
