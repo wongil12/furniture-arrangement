@@ -26,3 +26,4 @@
 | TASK-20260810-022-tf08-recovery-migration | TF-08 recovery/migration evidence | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TF-08 release evidence 소비 가능 |
 | TASK-20260810-023-tf08-redis-secrets-operations | TF-08 Redis/secrets operations evidence | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TF-08 release evidence 소비 가능 |
 | TASK-20260810-024-tf08-release-observability | TF-08 release/observability evidence | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | authenticated CI attestation integration 대기 |
+| TASK-20260810-025-tf08-ci-attestation | TF-08 authenticated CI attestation | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | remote attestation execution authorization 대기 |

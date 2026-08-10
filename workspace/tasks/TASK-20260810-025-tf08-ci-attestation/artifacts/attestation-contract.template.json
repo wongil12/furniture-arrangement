@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "tf08-github-artifact-attestation-contract/v1",
+  "evidenceState": "TEMPLATE_NOT_RUN",
+  "authentication": {
+    "provider": "github-actions-artifact-attestation",
+    "issuer": "https://token.actions.githubusercontent.com",
+    "signature": "EXTERNAL_SIGSTORE_BUNDLE_REQUIRED",
+    "trustedRoot": "EXTERNAL_GITHUB_TRUSTED_ROOT_REQUIRED",
+    "localJson": "REJECTED"
+  },
+  "requiredIdentityBindings": [
+    {
+      "id": "repository",
+      "attestationSource": "predicate.buildDefinition.externalParameters.workflow.repository"
+    },
+    {
+      "id": "commit",
+      "attestationSource": "predicate.buildDefinition.resolvedDependencies[].digest.gitCommit"
+    },
+    {
+      "id": "workflow",
+      "attestationSource": "predicate.buildDefinition.externalParameters.workflow.path plus the same resolved gitCommit",
+      "expectedPath": ".github/workflows/release-attestation-authenticated.yml"
+    },
+    {
+      "id": "run",
+      "attestationSource": "predicate.runDetails.metadata.invocationId"
+    },
+    {
+      "id": "artifact",
+      "attestationSource": "statement.subject[].digest.sha256",
+      "expectedSubjectPath": "workspace/tasks/TASK-20260810-025-tf08-ci-attestation/artifacts/attestation-contract.template.json"
+    }
+  ],
+  "externalVerification": {
+    "status": "NOT_RUN",
+    "bundlePath": null,
+    "trustedRootPath": null,
+    "artifactPath": null,
+    "releaseReady": false
+  }
+}

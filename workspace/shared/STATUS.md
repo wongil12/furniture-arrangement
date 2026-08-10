@@ -182,3 +182,6 @@
 - 2026-08-10: TASK-024 재검토에서 producer/workflow 문자열 자체가 인증된 CI provenance가 아니라는 `TF08-REL-MAJ-02`가 확인됐다. 외부 attestation 발급 권한 없이 executed evidence를 주장할 수 없으므로, authenticated provenance 미구성 상태는 release-ready를 무조건 거절하도록 수정한다.
 - 2026-08-10: TASK-024은 external attestation verifier가 구성되지 않은 offline 환경에서 executed/self-authored provenance를 모두 `EXTERNAL_ATTESTATION_VERIFIER_NOT_CONFIGURED`로 거절하도록 보강했다. template 구조 검사는 PASS하되 release-ready PASS 경로는 없으며 Reviewer 재검토 대기다.
 - 2026-08-10: Reviewer가 TASK-024 non-live fail-closed aggregation boundary를 Blocker 0 / Major 0으로 승인했다. self-authored completed records는 모두 거절되고 template mode는 release-ready 부적격이다. 실제 release gate는 인증된 외부 CI attestation integration 전까지 blocked다.
+- 2026-08-10: TASK-025를 생성해 external authenticated CI attestation workflow/contract을 non-live로 준비한다. GitHub dispatch·publish·deployment은 이 task 범위 밖이며 실제 evidence는 NOT RUN으로 유지한다.
+- 2026-08-10: TASK-025는 full-SHA-pinned least-privilege GitHub attestation workflow와 local self-authored provenance를 전면 거절하는 contract을 작성해 `agent_review`로 이동했다. GitHub dispatch/bundle/trusted-root retrieval은 NOT RUN이며 별도 권한이 필요하다.
+- 2026-08-10: Reviewer가 TASK-025 non-live attestation integration boundary를 Blocker 0 / Major 0으로 승인했다. template/workflow와 unit 2/2, normal local rejection을 독립 확인했으며 remote bundle/trusted-root execution은 사용자 push/dispatch 권한 전까지 NOT RUN이다.
