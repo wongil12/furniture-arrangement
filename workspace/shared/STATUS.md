@@ -175,3 +175,4 @@
 - 2026-08-10: Reviewer가 TASK-022 non-live recovery/migration evidence를 Blocker 0 / Major 0으로 승인했다. TASK-021은 canonical generated header provenance가 없다는 `TF08-MAJ-01`로 changes_requested이며 source owner가 negative fixture와 overwrite/removal 계약을 보강한다.
 - 2026-08-10: TASK-021은 viewer-supplied canonical header remove → CloudFront-generated value inject/overwrite → generated-only forward 순서를 계약화하고 same-name spoof fixture를 추가해 `TF08-MAJ-01`을 재검토 대기 상태로 반환했다. normal verifier는 10 fixture/7 raw-IP controls PASS, weakened policy negative는 fail-closed다.
 - 2026-08-10: Reviewer가 TASK-021을 Blocker 0 / Major 0으로 승인했다. normal 10 fixture, same-name spoof rejection, weakened remove→pass-through fail-closed 및 no-cloud/network 경계를 독립 확인했다.
+- 2026-08-10: TF-08 다음 독립 단계로 TASK-023 Redis/secrets operations와 TASK-024 release/observability를 생성했다. 각 task는 non-live verification만 소유하며 실제 cloud/alert/on-call mutation은 금지한다.
