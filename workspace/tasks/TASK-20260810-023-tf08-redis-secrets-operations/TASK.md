@@ -1,6 +1,6 @@
 # TASK-20260810-023: TF-08 Redis, secrets, and operations evidence
 
-- Status: ready
+- Status: done
 - Owner: Backend Developer
 - Contributors: none
 - Reviewer: Reviewer
@@ -31,6 +31,29 @@ Create deterministic, non-live evidence for DEC-015 Redis safety-quota failure b
 - Templates never contain secret values and distinguish evidence templates from live proof.
 - No network, cloud, or database mutation occurs.
 
+## Completion record
+
+- [x] Add a non-live Redis contract and static fixtures for unavailable,
+  state-loss, restart/failover-unverified, malformed/cross-slot-key, healthy,
+  and stored idempotency-replay paths.
+- [x] Require one hash-tagged reservation key, a 503 safety fence for new
+  Comment/Proposal/Report commands, and a no-second-reservation replay path.
+- [x] Add separate API, migration, and CI workload identities with
+  current/previous overlap, verified rollout, old-material revocation, and
+  anonymous-report critical-rotation failure fencing.
+- [x] Add read-only deterministic verifiers and explicitly unexecuted evidence
+  templates containing no secret values or provider identifiers.
+
+## Verification
+
+- `node scripts/verify-redis-safety.mjs` — PASS (11 static fixtures).
+- `node scripts/verify-secret-rotation.mjs` — PASS (7 static fixtures).
+- `git diff --check` — PASS.
+- See `artifacts/VERIFICATION.md` for input hashes, exact runtime, and the
+  non-live/release boundaries.
+
 ## Next action
 
-- Backend Developer implements static contracts and deterministic verifiers.
+- Reviewer independently verifies the safety fences, slot/replay boundary,
+  workload-identity separation, and no-secret-value template boundary. No
+  provider integration or live operation is authorized by this submission.

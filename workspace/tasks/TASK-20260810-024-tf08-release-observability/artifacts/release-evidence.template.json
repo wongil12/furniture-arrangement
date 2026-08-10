@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "tf08-release-evidence/v1",
+  "evidenceState": "TEMPLATE",
+  "releaseTarget": {
+    "classification": "UNBOUND_TEMPLATE",
+    "releaseReference": null,
+    "verifiedAtUtc": null
+  },
+  "requiredGates": [
+    { "id": "tf07-browser-accessibility", "status": "NOT_RUN", "evidenceReference": null, "artifactPath": null, "measuredAtUtc": null, "sha256": null, "provenance": null },
+    { "id": "tf08-edge-proxy-privacy", "status": "NOT_RUN", "evidenceReference": null, "artifactPath": null, "measuredAtUtc": null, "sha256": null, "provenance": null },
+    { "id": "tf08-recovery-migration", "status": "NOT_RUN", "evidenceReference": null, "artifactPath": null, "measuredAtUtc": null, "sha256": null, "provenance": null },
+    { "id": "tf08-load-test", "status": "NOT_RUN", "evidenceReference": null, "artifactPath": null, "measuredAtUtc": null, "sha256": null, "provenance": null },
+    { "id": "tf08-observability", "status": "NOT_RUN", "evidenceReference": null, "artifactPath": null, "measuredAtUtc": null, "sha256": null, "provenance": null }
+  ],
+  "loadTest": {
+    "evidenceState": "TEMPLATE",
+    "target": null,
+    "profileVersion": null,
+    "windowStartedAtUtc": null,
+    "windowEndedAtUtc": null,
+    "results": {
+      "requests": null,
+      "errorRate": null,
+      "p95LatencyMs": null,
+      "peakConcurrentUsers": null
+    }
+  },
+  "observability": {
+    "evidenceState": "TEMPLATE",
+    "checkedAtUtc": null,
+    "alertConfigurationReference": null,
+    "rawIpTelemetryVerification": null,
+    "requiredInputs": [
+      { "id": "load-target", "owner": "UNASSIGNED", "value": null },
+      { "id": "load-profile-owner", "owner": "UNASSIGNED", "value": null },
+      { "id": "load-measurement-window", "owner": "UNASSIGNED", "value": null },
+      { "id": "alert-owner", "owner": "UNASSIGNED", "value": null },
+      { "id": "alert-escalation-owner", "owner": "UNASSIGNED", "value": null },
+      { "id": "raw-ip-telemetry-review-owner", "owner": "UNASSIGNED", "value": null }
+    ]
+  }
+}

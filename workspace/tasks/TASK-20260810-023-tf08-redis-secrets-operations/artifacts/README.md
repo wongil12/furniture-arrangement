@@ -1,3 +1,5 @@
-# Artifacts
+# TASK-023 artifacts
 
-Non-live Redis and secret-rotation verification evidence only.
+`VERIFICATION.md` is the reproducible record for the deterministic static
+contracts in this task. It does not replace provider configuration, Redis
+failure drills, workload identity verification, or secret-rotation execution.

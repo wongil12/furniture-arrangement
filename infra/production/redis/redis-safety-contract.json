@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "tf08-redis-safety-contract/v1",
+  "evidenceState": "TEMPLATE",
+  "executionBoundary": {
+    "kind": "STATIC_CONTRACT_ONLY",
+    "network": "NOT_RUN",
+    "cloud": "NOT_RUN",
+    "redis": "NOT_RUN"
+  },
+  "topology": {
+    "region": "ap-northeast-2",
+    "clusterMode": "disabled",
+    "primaryCount": 1,
+    "replicaCount": 1,
+    "replicaInDistinctAvailabilityZone": true,
+    "automaticFailover": true,
+    "endpointKind": "single-primary-endpoint",
+    "providerConfigurationEvidence": null
+  },
+  "reservation": {
+    "affectedNewSafetyCommands": [
+      "COMMENT",
+      "PROPOSAL",
+      "REPORT"
+    ],
+    "productTruthStores": [
+      "POSTGRESQL"
+    ],
+    "notStoredInRedis": [
+      "AUDIT",
+      "IDEMPOTENCY",
+      "PRODUCT_STATE",
+      "SESSIONS"
+    ],
+    "atomicOperation": "single-key-lua-or-function",
+    "keyTemplate": "rate:{scopeHash}:operation",
+    "scopeHashAlgorithm": "SHA-256",
+    "singleHashTagPerReservation": true,
+    "clusterModeUpgradeRequires": [
+      "CLUSTER_AWARE_CLIENT",
+      "MOVED_HANDLING",
+      "ONE_HASH_TAG_PER_ATOMIC_RESERVATION"
+    ],
+    "longestEffectiveReservationWindowSeconds": null
+  },
+  "safetyFence": {
+    "httpStatus": 503,
+    "errorCode": "SAFETY_DEPENDENCY_UNAVAILABLE",
+    "rejectNewSafetyCommandWhen": [
+      "REDIS_UNAVAILABLE",
+      "RESERVATION_STATE_LOST",
+      "RESERVATION_HEALTH_INDETERMINATE",
+      "MOVED_OR_SLOT_MISMATCH",
+      "MALFORMED_OR_CROSS_SLOT_KEY",
+      "REDIS_RESTART_OR_FAILOVER_UNVERIFIED"
+    ],
+    "storedIdempotencyReplay": {
+      "postgresqlRecordRequired": true,
+      "matchingRequestHashRequired": true,
+      "redisReservationAttempted": false
+    },
+    "reopenRequires": [
+      "RECORDED_SAFE_STATE_EVIDENCE",
+      "OPERATOR_APPROVED_QUARANTINE_AT_LEAST_LONGEST_RESERVATION_WINDOW"
+    ]
+  }
+}

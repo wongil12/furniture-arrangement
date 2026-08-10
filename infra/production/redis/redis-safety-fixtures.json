@@ -1,0 +1,99 @@
+[
+  {
+    "id": "healthy-new-comment",
+    "command": "COMMENT",
+    "requestKind": "NEW",
+    "reservationHealth": "SAFE",
+    "reservationKeys": ["rate:{aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}:comment"],
+    "expected": "ACCEPT_WITH_REDIS_RESERVATION"
+  },
+  {
+    "id": "unavailable-new-proposal",
+    "command": "PROPOSAL",
+    "requestKind": "NEW",
+    "reservationHealth": "REDIS_UNAVAILABLE",
+    "reservationKeys": ["rate:{bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb}:proposal"],
+    "expected": "REJECT_503_SAFETY_DEPENDENCY_UNAVAILABLE"
+  },
+  {
+    "id": "state-loss-new-report",
+    "command": "REPORT",
+    "requestKind": "NEW",
+    "reservationHealth": "RESERVATION_STATE_LOST",
+    "reservationKeys": ["rate:{cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc}:report"],
+    "expected": "REJECT_503_SAFETY_DEPENDENCY_UNAVAILABLE"
+  },
+  {
+    "id": "failover-unverified-new-comment",
+    "command": "COMMENT",
+    "requestKind": "NEW",
+    "reservationHealth": "REDIS_RESTART_OR_FAILOVER_UNVERIFIED",
+    "reservationKeys": ["rate:{dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd}:comment"],
+    "expected": "REJECT_503_SAFETY_DEPENDENCY_UNAVAILABLE"
+  },
+  {
+    "id": "moved-slot-mismatch-new-comment",
+    "command": "COMMENT",
+    "requestKind": "NEW",
+    "reservationHealth": "MOVED_OR_SLOT_MISMATCH",
+    "reservationKeys": ["rate:{abababababababababababababababababababababababababababababababab}:comment"],
+    "expected": "REJECT_503_SAFETY_DEPENDENCY_UNAVAILABLE"
+  },
+  {
+    "id": "indeterminate-health-new-proposal",
+    "command": "PROPOSAL",
+    "requestKind": "NEW",
+    "reservationHealth": "RESERVATION_HEALTH_INDETERMINATE",
+    "reservationKeys": ["rate:{bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc}:proposal"],
+    "expected": "REJECT_503_SAFETY_DEPENDENCY_UNAVAILABLE"
+  },
+  {
+    "id": "cross-slot-new-report",
+    "command": "REPORT",
+    "requestKind": "NEW",
+    "reservationHealth": "SAFE",
+    "reservationKeys": [
+      "rate:{eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee}:report",
+      "rate:{ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff}:report"
+    ],
+    "expected": "REJECT_503_SAFETY_DEPENDENCY_UNAVAILABLE"
+  },
+  {
+    "id": "malformed-slot-new-proposal",
+    "command": "PROPOSAL",
+    "requestKind": "NEW",
+    "reservationHealth": "SAFE",
+    "reservationKeys": ["rate:missing-hash-tag:proposal"],
+    "expected": "REJECT_503_SAFETY_DEPENDENCY_UNAVAILABLE"
+  },
+  {
+    "id": "outage-stored-comment-replay",
+    "command": "COMMENT",
+    "requestKind": "STORED_IDEMPOTENCY_REPLAY",
+    "reservationHealth": "REDIS_UNAVAILABLE",
+    "postgresqlIdempotencyRecord": true,
+    "requestHashMatches": true,
+    "redisReservationAttempted": false,
+    "reservationKeys": [],
+    "expected": "REPLAY_ACCEPT_WITHOUT_REDIS_RESERVATION"
+  },
+  {
+    "id": "outage-replay-hash-mismatch",
+    "command": "COMMENT",
+    "requestKind": "STORED_IDEMPOTENCY_REPLAY",
+    "reservationHealth": "REDIS_UNAVAILABLE",
+    "postgresqlIdempotencyRecord": true,
+    "requestHashMatches": false,
+    "redisReservationAttempted": false,
+    "reservationKeys": [],
+    "expected": "REJECT_409_IDEMPOTENCY_CONFLICT"
+  },
+  {
+    "id": "redis-outage-draft-save-boundary",
+    "command": "DRAFT_SAVE",
+    "requestKind": "NEW",
+    "reservationHealth": "REDIS_UNAVAILABLE",
+    "reservationKeys": [],
+    "expected": "ACCEPT_WITHOUT_REDIS_RESERVATION"
+  }
+]

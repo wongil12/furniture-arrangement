@@ -24,5 +24,5 @@
 | TASK-20260810-020-tf08-topology-decision | TF-08 production topology decision | done | Planner | Reviewer | Approved — Blocker 0 / Major 0 | TF-08 operational evidence 착수 |
 | TASK-20260810-021-tf08-edge-proxy-privacy | TF-08 edge/proxy/privacy evidence | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TF-08 release evidence 소비 가능 |
 | TASK-20260810-022-tf08-recovery-migration | TF-08 recovery/migration evidence | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TF-08 release evidence 소비 가능 |
-| TASK-20260810-023-tf08-redis-secrets-operations | TF-08 Redis/secrets operations evidence | ready | Backend Developer | Reviewer | Pending | DEC-015 deterministic checks |
-| TASK-20260810-024-tf08-release-observability | TF-08 release/observability evidence | ready | Backend Developer | Reviewer | Pending | TF-07/08 evidence aggregation |
+| TASK-20260810-023-tf08-redis-secrets-operations | TF-08 Redis/secrets operations evidence | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | TF-08 release evidence 소비 가능 |
+| TASK-20260810-024-tf08-release-observability | TF-08 release/observability evidence | done | Backend Developer | Reviewer | Approved — Blocker 0 / Major 0 | authenticated CI attestation integration 대기 |
